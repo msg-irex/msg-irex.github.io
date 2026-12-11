@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MSG Booth Finder · iREX 2026</title>
+<meta name="claude:search" content="A mobile booth finder for an exhibition hall with two floors. Search a name to light up booths on a redrawn floor plan with written directions, follow a route from Registration for an evaluator or supervisor, see toilets, stairs and lifts, and track evaluator and supervisor checks. It also shows the official launching programme as a live timeline. The map can be zoomed with large buttons or pinch, and enlarged to fill the screen. Works like venue wayfinding signage or an interactive mall directory with a live checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Zetta:wght@300;400&family=Lexend:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: calm, practical venue signage for busy lecturers on their phones.
+   IDEA: the hall's own wayfinding board: a "you are here" directory with numbered stops and live ticks.
+   PICTURE: the redrawn Chancellor Hall plan (Level 3 and the Level 4 balcony), booths tappable, red carpet as spine.
+   COLOUR and TYPE: white floor, black ink, MSG maroon from the official plan, signage yellow for "found", facility blue; Overpass.
+   LAYOUT: controls then map on phones; controls left, map right on wide screens; booth details under the map. */
+:root{color-scheme:light;--bg:#e9e8e4;--ink:#1a1a1a;--mute:#5f5f5b;--line:#c9c8c2;--floor:#f6f6f3;--msg:#1a1a1a;--pnj:#dff9df;--pnjk:#1a1a1a;--msgt:#d6d5cf;--oth:#e2e1dc;--carpet:#d2d1ca;--sign:#98f59b;--signink:#1a1a1a;--signev:#2f9e44;--card:#f6f6f3;--fac:#1a1a1a;--ok:#1d7a36;--soon:#7a5a00;--mono:"DM Mono",ui-monospace,monospace;--wide:"Lexend Zetta","Lexend",sans-serif}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--wide);font-weight:300;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Paper and mint restyle */
+.top{background:var(--card)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(22px,3.6vw,34px)!important}
+.top p{font-family:var(--mono);font-size:13px!important;letter-spacing:.04em;opacity:1!important;color:var(--mute)}
+.pilot{border-radius:2px!important;font-family:var(--mono);font-weight:500!important;letter-spacing:.04em}
+.upd{font-family:var(--mono)}
+.lbar{background:var(--sign)!important;color:var(--ink)!important;font-family:var(--mono);letter-spacing:.02em}
+.lbar *{color:var(--ink)!important}
+.tabs{border-radius:2px!important;border-width:1px!important}
+.tabs button{font-weight:500!important;font-size:13px!important;letter-spacing:.06em;text-transform:uppercase}
+.linkbtn,.linkish{color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--sign);text-decoration-thickness:3px;text-underline-offset:3px}
+.btn,.seg,.rolebtn,.pg details,.stop,.res,.detail,.whocard,.fig,.zoom,input,select{border-radius:4px!important}
+.btn,.seg{border-width:1px!important}
+.res b,.stop b{font-weight:500}
+.tag{font-family:var(--mono)!important;font-weight:500!important;border-radius:2px!important}
+@keyframes walk{to{stroke-dashoffset:-16.1}}.walk{animation:walk 1s linear infinite}
+.pdot{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+.pg summary b{font-family:var(--wide);font-weight:400;font-size:.9rem;letter-spacing:.04em}
+.whocard h2{font-size:26px!important}
+.rolebtn b{font-family:var(--wide);font-weight:400;font-size:1.1rem!important;letter-spacing:.03em;text-transform:uppercase}
+.field[hidden]{display:none}</style>
+</head>
+<body>
+<style>
+.top{background:var(--ink);color:var(--bg);padding:18px max(4vw,16px) 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(28px,5vw,42px)}
+.top p{margin:4px 0 0;font-size:15px;opacity:.85}
+.badges{display:grid;gap:4px;justify-items:end}.upd{font-size:13px;opacity:.85;white-space:nowrap}.upd:empty{display:none}
+.pilot{background:var(--sign);color:var(--signink);font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;white-space:nowrap}
+</style>
+<header class="top">
+  <div><h1 aria-label="MSG Booth Finder">MSG B<span class="eo">o<i class="pu" aria-hidden="true"></i></span><span class="eo">o<i class="pu" aria-hidden="true"></i></span>th Finder</h1><p>iREX 2026 · Chancellor Hall, Levels 3 and 4 · 16 to 18 Dec 2026</p></div>
+  <div class="badges"><span class="pilot" id="countBadge">5 students placed</span><span class="upd" id="updatedAt"></span></div>
+</header>
+<button type="button" class="lbar" id="lbar" aria-label="Open the official launching programme"></button>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:18px max(4vw,16px) 40px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px}}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.tabs button{min-height:46px;border:0;background:var(--bg);font-weight:800;cursor:pointer;font-size:14px;padding:0 2px}
+.tabs button[hidden]{display:none}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.pane{display:grid;gap:12px;margin-top:14px}.pane[hidden]{display:none}
+.field{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.field input,.field select{min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink)}
+.field input:focus,.field select:focus{border-color:var(--ink)}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.linkbtn{background:none;border:0;color:var(--sign);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 2px;text-align:left}.pg details{border:2px solid var(--line);border-radius:12px;background:var(--card)}.pg summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:1.05rem}.pg summary::-webkit-details-marker{display:none}.pg summary b::before{content:"▸";display:inline-block;width:1.1em;transition:transform .15s}.pg details[open] summary b::before{transform:rotate(90deg)}.pg summary span{color:var(--mute);font-size:.9rem}.pg .list{padding:0 10px 10px;margin:0;list-style:none;display:grid;gap:8px}.pg details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.res:hover,.res.on{border-color:var(--ink)}
+.tag{grid-row:span 4;background:var(--msg);color:#fff;font-weight:800;font-size:14px;border-radius:8px;padding:6px 8px;white-space:nowrap;text-align:center}
+.res.on .tag{background:var(--sign);color:var(--signink)}
+.res b{font-weight:800;line-height:1.25}
+.res small,.stop small{font-size:13px;color:var(--mute);line-height:1.35}
+.pills{display:flex;flex-wrap:wrap;gap:4px 6px}
+.st{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap;border:1.5px solid currentColor}
+.st.ev{background:var(--ok);border-color:var(--ok);color:#fff}
+.stop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.stop .n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--sign);display:grid;place-items:center;font-weight:800}
+.stop.done{opacity:.85}.stop.done>.n,.stop.done>button{opacity:.7}.ph{grid-column:2/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}.ph label.pbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:10px;cursor:pointer;font-weight:700;color:var(--ink)}.ph label.pbtn:hover{border-color:var(--sign)}.ph input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.ph .ok{color:var(--ok);font-weight:700}.ph .busy{color:var(--mute)}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;list-style:none;padding:0;margin:8px 0 0}.gal a{display:grid;gap:4px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px;font-size:12px}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--bg)}.gal small{color:var(--mute)}.stop.done .n{background:var(--ok);color:#fff}
+.stop button{all:unset;cursor:pointer;display:grid;gap:2px}
+.stop label{display:flex;align-items:center;gap:6px;font-size:13px;min-height:44px;cursor:pointer}
+.stop input{width:22px;height:22px;accent-color:var(--ok)}
+.big{font-weight:800;font-size:15px;margin:0}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.sync{font-size:13px;color:var(--mute);margin:0}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;width:100%;text-align:left}
+.prow .tag{grid-row:span 4}.who{position:fixed;inset:0;z-index:60;background:rgba(20,20,20,.35);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);display:grid;place-items:center;padding:16px}.who[hidden]{display:none}.whocard{background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 20px 60px rgba(0,0,0,.45);color:var(--ink);border:2px solid var(--ink);border-radius:16px;padding:20px;width:min(440px,100%);display:grid;gap:12px}.whocard h2{font-size:28px}.whoA{display:grid;gap:10px}.whoA[hidden]{display:none}#whoB{display:grid;gap:12px}#whoB[hidden]{display:none}.rolebtn{display:grid;gap:4px;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;font:inherit}.rolebtn b{font-size:1.35rem}.rolebtn span{color:var(--mute);font-size:.95rem}.rolebtn:hover,.rolebtn:focus-visible{border-color:var(--sign)}.btn.primary{background:var(--sign);color:var(--signink);border-color:var(--sign)}.linkish{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;font-size:15px}.rbtns{display:flex;flex-wrap:wrap;gap:8px}.grp{font-weight:800;font-size:15px;margin-top:6px;list-style:none}.syncbox{display:grid;gap:8px;border:2px dashed var(--line);border-radius:12px;padding:12px;margin-top:8px}.syncbox[hidden]{display:none}.syncbox .btn[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}.tag{align-self:start}
+.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;border:0;cursor:pointer;text-align:left;background:#1a1a1a;color:#f6f6f3;padding:10px max(4vw,16px);font-size:15px}
+.lbar b{color:#98f59b;font-weight:800}.lbar .go{margin-left:auto;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.lbar .live{background:#98f59b;color:#1a1a1a;font-weight:800;font-size:12px;border-radius:999px;padding:2px 9px}
+.lhead{background:#1a1a1a;color:#f6f6f3;border-radius:14px;padding:16px;display:grid;gap:8px}
+.lhead h2{font-size:24px;color:#98f59b}.lhead p{margin:0;font-size:14px;opacity:.9}
+.lchips{display:flex;flex-wrap:wrap;gap:6px}.lchips span{border:1.5px solid #98f59b;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;white-space:nowrap}.lchips span:first-child{background:#98f59b;color:#1a1a1a}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tl li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:2px solid var(--line);border-left:6px solid #1a1a1a;border-radius:12px;padding:10px 12px}
+.tl li.key{border-left-color:#98f59b;background:light-dark(#f6f6f3,#2a2516)}
+.tl li.now{border-color:var(--ink);border-left-color:var(--sign);box-shadow:0 0 0 3px var(--sign)}
+.tl li.past{opacity:.55}
+.tl time{font-weight:800;font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums}.tl time small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.tl b{display:block;line-height:1.25}.tl p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.kpill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-top:4px;background:#98f59b;color:#1f1a08}
+.npill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin:4px 6px 0 0;background:var(--sign);color:var(--signink)}
+
+</style>
+<div class="who" id="who" hidden role="dialog" aria-modal="true" aria-labelledby="whoH">
+  <div class="whocard">
+    <h2 id="whoH">I am...</h2>
+    <div id="whoA" class="whoA">
+      <button type="button" class="rolebtn" id="whoLect"><b>Lecturer</b><span>Supervisor or evaluator. See your students and their booths.</span></button>
+      <button type="button" class="rolebtn" id="whoSkip"><b>Visitor</b><span>Browse all students by programme.</span></button>
+    </div>
+    <div id="whoB" hidden>
+      <p class="hint">Choose your name and enter the 6-digit code from your message, or simply tap your personal link.</p>
+      <label class="field">Your name<select id="whoSel"></select></label>
+      <label class="field">Your 6-digit code<input id="whoPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="From your WhatsApp link"></label>
+      <p class="hint" id="whoErr" role="alert"></p>
+      <button type="button" class="btn primary" id="whoGo">Show my students</button>
+      <button type="button" class="linkish" id="whoBack">Back</button>
+    </div>
+  </div>
+</div>
+<main class="wrap">
+  <section class="side" aria-label="Find">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabS" aria-selected="true" aria-controls="paneS">Search</button>
+      <button type="button" role="tab" id="tabR" aria-selected="false" aria-controls="paneR">My route</button>
+      <button type="button" role="tab" id="tabP" aria-selected="false" aria-controls="paneP">Progress</button>
+      <button type="button" role="tab" id="tabL" aria-selected="false" aria-controls="paneL">Launch Ceremony</button>
+    </div>
+    <div class="pane" id="paneS" role="tabpanel" aria-labelledby="tabS">
+      <label class="field"><span id="qLab">Student, supervisor, evaluator or booth</span>
+        <input type="search" id="q" placeholder="e.g. Najwa, Aaris, MSG-04" autocomplete="off"></label>
+      <p class="hint" id="sCount"></p>
+      <ul class="list" id="sList"></ul>
+    </div>
+    <div class="pane" id="paneR" role="tabpanel" aria-labelledby="tabR" hidden>
+      <label class="field" hidden>I am
+        <select id="ev"></select></label>
+      <p class="hint" id="meLine"></p>
+      <div class="rbtns"><button type="button" class="btn" id="copyLink">Copy my link</button><button type="button" class="btn" id="copyList">Copy my list</button></div>
+      <p class="hint" id="copyMsg" aria-live="polite"></p>
+      <p class="big" id="rProg"></p>
+      <ul class="list" id="rList"></ul>
+      <p class="hint">Your students are grouped by role. Tick each box once you have finished evaluating.</p>
+    </div>
+    <div class="pane" id="paneP" role="tabpanel" aria-labelledby="tabP" hidden>
+      <div id="dash" hidden>
+        <div class="kpis" id="dKpi"></div>
+        <p class="hint" id="dDays"></p>
+        <p class="h3">Lecturers</p>
+        <p class="hint">Furthest behind first. Tap a name to see who is still waiting.</p>
+        <ul class="dl" id="dLect"></ul>
+        <p class="h3">Evaluation photos</p>
+        <div class="dfil"><label class="field">Lecturer<select id="fLect"></select></label><label class="field">Programme<select id="fProg"></select></label></div>
+        <p class="hint" id="dNoPh"></p>
+        <ul class="dgal" id="dGal"></ul>
+        <button type="button" class="btn" id="dMore" hidden>Show more photos</button>
+        <p class="h3">All booths</p>
+      </div>
+      <p class="big" id="pHead"></p>
+      <div class="meter" aria-hidden="true"><i id="pBar" style="width:0"></i></div>
+      <p class="hint" id="pSub"></p>
+      <ul class="list" id="pList"></ul>
+      
+      <div class="syncbox" id="syncBox" hidden>
+        <p class="h3">Coordinator</p>
+        <p class="hint">The map reads the placement sheet by itself. Changes in the sheet appear within a minute.</p>
+        <a class="btn" id="aSheet" target="_blank" rel="noopener">Open placement sheet</a>
+        <a class="btn" id="aFolder" target="_blank" rel="noopener">Open evaluation photos</a>
+        <button type="button" class="btn" id="copyAll">Copy all lecturer links</button>
+        <button type="button" class="btn" id="showCodes" aria-expanded="false">Show lecturer codes</button>
+        <div id="codeBox" hidden><label class="field">Find a lecturer<input id="codeQ" type="search" placeholder="Type a name"></label><ul class="codes" id="codeList"></ul></div>
+        <p class="hint" id="syncStatus"></p>
+      </div>
+    </div>
+    <div class="pane" id="paneL" role="tabpanel" aria-labelledby="tabL" hidden>
+      <div class="lhead"><p>iREX 22 · Idea Regeneration Expo 2026</p><h2>Official launching</h2><p>22nd Idea Regeneration Expo (iReX22) and Applied Intelligence Innovation Forum (AIIF) 2026</p>
+        <div class="lchips"><span>Wed, 16 Dec 2026</span><span>3:00 to 4:30 pm</span><span>Chancellor Hall, MSU</span></div></div>
+      <p class="big" id="lNow"></p>
+      <ol class="tl" id="tl"></ol>
+      
+    </div>
+    <p class="sync" id="sync" style="margin-top:12px">Connecting to live updates…</p>
+  </section>
+
+<style>
+.mapbox{display:grid;gap:10px}
+.mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;padding:0 12px;border:0;background:var(--bg);font-weight:800;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);font-weight:800;cursor:pointer}
+.btn[aria-pressed=true]{background:var(--fac);border-color:var(--fac);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.fig{position:relative;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--bg);aspect-ratio:775/945;max-height:78vh;width:100%;margin-inline:auto}
+@media(min-width:900px){.fig,.mapbox>.mapbar,.mapbox>.legend,.mapbox>.ztip,.mapbox>.detail,.mapbox>.note{max-width:calc(78vh * 775 / 945);margin-inline:auto;width:100%;box-sizing:border-box}}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.zoom{position:absolute;right:14px;bottom:14px;display:grid;z-index:2;background:var(--bg);border:2px solid var(--ink);border-radius:30px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.zoom button,.closebig{border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.zoom button{width:54px;height:54px;border:0;border-radius:0;box-shadow:none;font-size:30px;line-height:1;display:grid;place-items:center;padding:0}.zoom button+button{border-top:1.5px solid var(--line)}.zoom button:active{background:var(--floor)}
+#lNow:empty{display:none}
+.gsw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:-1px;outline:1px solid #1a1a1a}
+.rg{list-style:none}.rg details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:var(--card)}.rg details>summary::-webkit-details-marker{display:none}.rgh{margin-left:auto;font-size:13px;font-weight:600;text-decoration:underline;text-decoration-color:var(--sign);text-decoration-thickness:3px;text-underline-offset:3px}.rgl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 6px}.kpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 10px 14px;display:grid;gap:2px;overflow:hidden}.kpi b{font-family:var(--mono);font-size:22px;font-weight:500}.kpi b small{font-size:13px;color:var(--mute)}.kpi span{font-size:13px;color:var(--mute)}.kpi i{position:absolute;left:0;bottom:0;height:4px;background:var(--sign)}
+.dl,.dw,.dgal{list-style:none;padding:0;margin:6px 0 12px;display:grid;gap:8px}.dl details{background:var(--card);border:1px solid var(--line);border-radius:4px}.dl summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px}.dl summary::-webkit-details-marker{display:none}.dn{display:grid;gap:2px;min-width:0}.dn small{color:var(--mute);font-size:13px}.dst{margin-left:auto;flex:none;white-space:nowrap;font-family:var(--mono);font-size:13px;background:#1a1a1a;color:var(--sign);padding:3px 8px;border-radius:2px}.dst.ok{background:var(--sign);color:#1a1a1a}.dl details>:not(summary){margin:0 12px 12px}.dw li{display:flex;gap:8px;align-items:center;font-size:14px}.dw small{color:var(--mute)}.dw .tag{font-size:12px;padding:3px 6px}.wa{display:inline-flex;align-items:center;text-decoration:none;background:var(--sign)!important;color:#1a1a1a!important}
+.dfil{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dgal{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.dgal a{display:grid;gap:3px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px;font-size:12px}.dgal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px;background:var(--oth)}.dgal small{color:var(--mute)}.syncbox a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.eyew{position:relative;display:inline-flex;align-self:center;align-items:center}.eye{display:inline-flex!important;align-items:center;justify-content:center;margin:0!important;padding:0 2px;border:0!important;background:none!important;box-shadow:none!important;min-width:40px}.eye svg{width:34px;height:26px}.eyetip{position:absolute;top:calc(100% + 6px);right:0;white-space:nowrap;background:#1a1a1a;color:var(--sign);font-family:var(--mono);font-size:13px;padding:6px 10px;border-radius:2px;z-index:20}
+.dashov{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:16px max(4vw,16px) 40px}.dashov[hidden]{display:none}.dashov #paneP{max-width:900px;margin:0 auto}.dashbar{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:900px;margin:-16px auto 12px;padding:14px 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}.dashbar h2{font-size:clamp(18px,3vw,24px)}
+.eo{position:relative;display:inline-block}
+.pu{position:absolute;left:50%;top:52%;width:.2em;height:.2em;margin:-.1em 0 0 -.1em;border-radius:50%;background:currentColor;animation:look 6s ease-in-out infinite}
+@keyframes look{0%,12%{transform:translate(0,0)}18%,30%{transform:translate(-.13em,-.02em)}36%,46%{transform:translate(.13em,-.02em)}52%,60%{transform:translate(.1em,.1em)}66%,74%{transform:translate(-.1em,.1em)}80%,84%{transform:translate(0,-.12em)}88%,100%{transform:translate(0,0)}}
+#copyLink,#copyList{min-height:38px;padding:0 11px;font-size:14px}
+.detail:empty{display:none}
+ul.ztip{margin:0;padding-left:1.2em;display:grid;gap:2px}
+.codes{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;max-height:420px;overflow:auto}.codes li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 10px}.cn{flex:1;min-width:0;font-size:14px}.cc{font-family:var(--mono);font-size:20px;font-weight:500;letter-spacing:.08em}.ccopy{flex:none;border:1px solid var(--ink);background:var(--bg);border-radius:4px;padding:6px 8px;font-size:12px;font-weight:600;cursor:pointer}
+#showCodes{background:var(--sign)!important;color:#1a1a1a!important}
+.zoom svg{position:static!important;inset:auto!important;width:24px!important;height:24px!important;display:block}
+.closebig{display:none;position:absolute;right:14px;top:14px;z-index:2;min-height:52px;padding:0 18px;border-radius:999px;font-size:18px}
+.fig.big{position:fixed;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) 0;z-index:50;max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:0;margin:0}
+.fig.big .closebig{display:block}.fig.big .flabel{font-size:16px;padding:5px 12px}
+.ztip{font-size:14px;color:var(--mute);margin:0}
+#map .num,#map .nm,#map .fnm{transition:opacity .25s}#map[data-lod="0"] .num:not(.keep),#map:not([data-lod="2"]) .nm,#map:not([data-lod="2"]) .fnm{opacity:0}
+.flabel{position:absolute;left:10px;top:10px;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;border-radius:6px;padding:3px 9px;pointer-events:none}
+.bt{cursor:pointer}
+@keyframes ring{0%{r:10;opacity:.9}100%{r:30;opacity:0}}
+@keyframes mring{0%{r:20;opacity:.9}100%{r:48;opacity:0}}.mpulse{animation:mring 1.4s ease-out infinite}@keyframes mring2{0%{r:12;opacity:.9}100%{r:26;opacity:0}}.mpulse2{animation:mring2 1.4s ease-out infinite}
+.pulse{fill:none;stroke:var(--sign);stroke-width:4;animation:ring 1.4s ease-out infinite}
+.detail{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.detail h2{font-size:24px}
+.detail .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.chip{font-size:13px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--msg);color:#fff;white-space:nowrap}
+.chip.p{background:var(--ink);color:var(--bg)}
+.detail dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+.detail dt{color:var(--mute)}.detail dd{margin:0}
+.detail p{margin:0;max-width:68ch}
+.dirs{margin:0;padding-left:22px;display:grid;gap:4px;font-size:15px}
+.dirs li::marker{font-weight:800}
+.h3{font-weight:800;font-size:14px;margin:0;color:var(--mute)}
+.empty{color:var(--mute);margin:0}
+.note{font-size:13px;color:var(--mute);margin:0}
+</style>
+  <section class="mapbox" aria-label="Floor plan">
+    <div class="mapbar">
+      <div class="seg" role="group" aria-label="Floor"><button type="button" id="f3" aria-pressed="true">Level 3</button><button type="button" id="f4" aria-pressed="false">Level 4</button></div>
+      <button type="button" class="btn" id="bigBtn">Enlarge map</button>
+      <span class="eyew"><button type="button" class="btn eye" id="eyeBtn" aria-label="Coordinator dashboard" title="Coordinator dashboard"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 20.6C7.2 19.2 4.4 16.6 2 13c3.5-6 8-9 13-9 2 0 3.9.5 5.6 1.4"/><path d="M24.3 8.7c1.3 1.2 2.5 2.6 3.7 4.3-3.5 6-8 9-13 9-.8 0-1.7-.1-2.5-.3"/><path d="M11.3 15.4A5 5 0 0 1 17.6 9"/><path d="M4 24 26 2"/></svg></button><span class="eyetip" id="eyeTip" role="status" hidden>Coordinator-Only</span></span>
+    </div>
+    <div class="legend"><span><i style="background:var(--sign);outline:1px solid #141414"></i>Found</span><span><i style="background:#3155d4"></i>BCM</span><span><i style="background:#d6336c"></i>BCVP</span><span><i style="background:#6f4bc9"></i>BGD</span><span><i style="background:#ef7b2b"></i>BGDA</span><span><i style="background:#e0b000"></i>BVM</span><span><i style="background:var(--msgt)"></i>Other MSG</span><span><i style="background:var(--pnj)"></i>PNJ-M</span><span><i style="background:var(--oth)"></i>Other booths</span><span><i style="background:#0a5cff;border-radius:50%;width:10px"></i>Toilets, stairs, lifts</span></div>
+    <div class="fig"><svg id="map" viewBox="40 110 775 945" role="img" aria-label="Chancellor Hall floor plan with booths"></svg><span class="flabel" id="flabel">Level 3</span><div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button><button type="button" id="zfit" aria-label="Fit the whole map in the box" title="Fit map"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button type="button" class="closebig" id="closeBig">Close map</button></div>
+    <ul class="ztip"><li>Tap a booth or a student's name to see who is there and how to get there.</li><li>Pinch, or tap + and &minus;, to make the map bigger.</li><li>Drag to move around.</li><li>Tap "Enlarge map" to fill the whole screen.</li></ul>
+    <div class="detail" id="detail" aria-live="polite"></div>
+    
+  </section>
+</main>
+
+<script>
+{
+const BOOTHS=[["PNJ-MSG-03",129.3,390.9,0,3],["PNJ-MSG-02",164.7,390.9,0,3],["PNJ-MSG-01",200.2,390.9,0,3],["AAIF-02",235.7,390.9,0,3],["AAIF-01",271.2,390.9,0,3],["AAIF-03",378.4,390.9,0,3],["AAIF-04",413.9,390.9,0,3],["PNJ-ISC-01",449.3,390.9,0,3],["PNJ-ISC-02",484.8,390.9,0,3],["PNJ-ISC-08",378.4,425.3,0,3],["PNJ-ISC-07",413.9,425.3,0,3],["PNJ-ISC-06",449.3,425.3,0,3],["PNJ-ISC-05",484.8,425.3,0,3],["PNJ-ISC-09",378.4,454.4,0,3],["PNJ-ISC-10",413.9,454.4,0,3],["PNJ-ISC-11",449.3,454.4,0,3],["PNJ-ISC-12",484.8,454.4,0,3],["PNJ-ISC-25",378.4,487.7,0,3],["PNJ-ISC-26",413.9,487.7,0,3],["PNJ-ISC-27",449.3,487.7,0,3],["PNJ-ISC-28",484.8,487.7,0,3],["PNJ-ISC-34",378.4,516.7,0,3],["PNJ-ISC-33",413.9,516.7,0,3],["PNJ-ISC-32",449.3,516.7,0,3],["PNJ-ISC-31",484.8,516.7,0,3],["ENT-17",378.4,549.6,0,3],["ENT-18",413.9,549.6,0,3],["ENT-19",449.3,549.6,0,3],["ISC-34",484.8,549.6,0,3],["ENT-22",378.4,578.7,0,3],["ENT-21",413.9,578.7,0,3],["ENT-20",449.3,578.7,0,3],["ISC-35",484.8,578.7,0,3],["ENT-23",378.4,611.7,0,3],["ENT-24",413.9,611.7,0,3],["ENT-25",449.3,611.7,0,3],["ISC-36",484.8,611.7,0,3],["ISC-42",378.4,640.7,0,3],["ISC-41",413.9,640.7,0,3],["ISC-40",449.3,640.7,0,3],["ISC-39",484.8,640.7,0,3],["ISC-43",378.4,673.7,0,3],["ISC-44",413.9,673.7,0,3],["ISC-45",449.3,673.7,0,3],["ISC-46",484.8,673.7,0,3],["ISC-50",378.4,702.7,0,3],["ISC-49",413.9,702.7,0,3],["ISC-48",449.3,702.7,0,3],["ISC-47",484.8,702.7,0,3],["ISC-51",378.4,735.7,0,3],["ISC-52",413.9,735.7,0,3],["ISC-53",449.3,735.7,0,3],["ISC-54",484.8,735.7,0,3],["MSG-35",378.4,764.7,0,3],["MSG-36",413.9,764.7,0,3],["MSG-37",449.3,764.7,0,3],["MSG-38",484.8,764.7,0,3],["MSG-42",378.4,797.3,0,3],["MSG-41",413.9,797.3,0,3],["MSG-40",449.3,797.3,0,3],["MSG-39",484.8,797.3,0,3],["MSG-43",378.4,826.3,0,3],["MSG-44",413.9,826.3,0,3],["MSG-45",449.3,826.3,0,3],["MSG-46",484.8,826.3,0,3],["MSG-50",378.4,858.8,0,3],["MSG-49",413.9,858.8,0,3],["MSG-48",449.3,858.8,0,3],["MSG-47",484.8,858.8,0,3],["MSG-51",378.4,887.9,0,3],["MSG-52",413.9,887.9,0,3],["MSG-53",449.3,887.9,0,3],["MSG-54",484.8,887.9,0,3],["MSG-58",378.4,916.4,0,3],["MSG-57",413.9,916.4,0,3],["MSG-56",449.3,916.4,0,3],["MSG-55",484.8,916.4,0,3],["PNJ-ISC-03",520.3,390.9,0,3],["PNJ-ISC-04",543.3,407.5,1,3],["PNJ-MSG-05",70.8,412.8,1,3],["PNJ-MSG-04",93.8,390.9,0,3],["PNJ-MSG-11",235.7,425.6,0,3],["PNJ-MSG-12",271.2,425.6,0,3],["PNJ-MSG-17",129.3,454.7,0,3],["PNJ-MSG-16",164.7,454.7,0,3],["PNJ-MSG-15",200.2,454.7,0,3],["PNJ-MSG-14",235.7,454.7,0,3],["PNJ-MSG-13",271.2,454.7,0,3],["PNJ-MSG-06",70.8,448.1,1,3],["PNJ-MSG-10",200.2,425.6,0,3],["ENT-02",345.0,440.4,1,3],["PNJ-MSG-09",164.7,425.6,0,3],["ENT-01",305.2,440.4,1,3],["PNJ-MSG-08",129.3,425.6,0,3],["PNJ-ISC-13",271.2,487.7,0,3],["PNJ-ISC-20",129.3,516.7,0,3],["PNJ-ISC-21",164.7,516.7,0,3],["PNJ-ISC-22",200.2,516.7,0,3],["PNJ-ISC-23",235.7,516.7,0,3],["PNJ-ISC-24",271.2,516.7,0,3],["ISC-07",129.3,549.6,0,3],["ENT-08",164.8,549.6,0,3],["ENT-07",200.2,549.6,0,3],["ENT-06",235.7,549.6,0,3],["ENT-05",271.2,549.6,0,3],["ISC-08",129.3,578.7,0,3],["ENT-09",164.8,578.7,0,3],["ENT-10",200.2,578.7,0,3],["ENT-11",235.7,578.7,0,3],["ENT-12",271.2,578.7,0,3],["PNJ-ISC-18",70.8,518.9,1,3],["ISC-02",345.0,564.4,1,3],["ISC-01",305.2,564.4,1,3],["PNJ-ISC-19",70.8,553.3,1,3],["PNJ-ISC-30",543.3,535.5,1,3],["PNJ-ISC-14",235.7,487.7,0,3],["ENT-04",345.0,502.5,1,3],["PNJ-ISC-15",200.2,487.7,0,3],["ENT-03",305.2,502.5,1,3],["PNJ-ISC-16",164.7,487.7,0,3],["PNJ-ISC-29",543.3,500.2,1,3],["PNJ-MSG-07",70.8,483.5,1,3],["PNJ-ISC-17",129.3,487.7,0,3],["ENT-13",271.2,611.7,0,3],["ISC-10",129.3,640.7,0,3],["ISC-11",164.7,640.7,0,3],["ISC-12",200.2,640.7,0,3],["ISC-13",235.7,640.7,0,3],["ISC-14",271.2,640.7,0,3],["ISC-19",129.3,673.6,0,3],["ISC-18",164.7,673.6,0,3],["ISC-17",200.2,673.6,0,3],["ISC-16",235.7,673.6,0,3],["ISC-15",271.1,673.6,0,3],["ISC-24",129.3,702.7,0,3],["ISC-25",164.7,702.7,0,3],["ISC-26",200.2,702.7,0,3],["ISC-27",235.7,702.7,0,3],["ISC-28",271.2,702.7,0,3],["ISC-20",71.2,632.9,1,3],["ISC-21",71.2,667.8,1,3],["ISC-38",543.4,659.4,1,3],["ISC-06",345.0,688.4,1,3],["ISC-05",305.2,688.4,1,3],["ISC-22",71.2,702.5,1,3],["ENT-14",235.7,611.7,0,3],["ISC-37",543.4,624.0,1,3],["ENT-15",200.2,611.7,0,3],["ISC-04",345.0,626.5,1,3],["ENT-16",164.8,611.7,0,3],["ISC-03",305.2,626.5,1,3],["ISC-09",129.3,611.7,0,3],["MSG-11",129.3,764.7,0,3],["MSG-10",164.7,764.7,0,3],["MSG-09",200.2,764.7,0,3],["MSG-08",235.7,764.7,0,3],["MSG-07",271.2,764.7,0,3],["MSG-15",235.7,797.3,0,3],["MSG-16",271.1,797.3,0,3],["MSG-21",129.3,826.3,0,3],["MSG-20",164.7,826.3,0,3],["MSG-19",200.2,826.3,0,3],["MSG-18",235.7,826.3,0,3],["MSG-17",271.1,826.3,0,3],["MSG-03",305.2,812.1,1,3],["MSG-04",345.0,812.1,1,3],["MSG-14",200.2,797.3,0,3],["MSG-22",71.2,809.0,1,3],["MSG-13",164.7,797.3,0,3],["ISC-56",543.4,783.7,1,3],["MSG-12",129.3,797.3,0,3],["ISC-29",271.1,735.7,0,3],["ISC-30",235.7,735.7,0,3],["MSG-02",345.0,750.5,1,3],["ISC-31",200.2,735.7,0,3],["MSG-01",305.2,750.5,1,3],["ISC-32",164.7,735.7,0,3],["ISC-55",543.4,748.3,1,3],["ISC-23",71.2,737.9,1,3],["ISC-33",129.3,735.7,0,3],["MSG-23",71.2,844.4,1,3],["MSG-29",271.1,858.8,0,3],["MSG-34",129.3,887.9,0,3],["MSG-33",164.7,887.9,0,3],["MSG-32",200.2,887.9,0,3],["MSG-31",235.7,887.9,0,3],["MSG-30",271.1,887.9,0,3],["MSG-24",71.2,879.3,1,3],["EXT-02",543.4,902.4,1,3],["MSG-28",235.7,858.8,0,3],["EXT-01",543.4,867.0,1,3],["MSG-27",200.2,858.8,0,3],["MSG-06",345.0,873.6,1,3],["MSG-26",164.7,858.8,0,3],["MSG-05",305.2,873.6,1,3],["MSG-25",129.3,858.8,0,3],["MSG-69",570.8,259.0,1,4],["MSG-68",570.8,294.3,1,4],["MSG-67",570.8,329.7,1,4],["MSG-66",570.8,365.1,1,4],["MSG-65",570.8,400.5,1,4],["MSG-64",570.8,435.8,1,4],["MSG-63",570.8,471.2,1,4],["MSG-62",570.8,506.6,1,4],["MSG-61",570.8,542.0,1,4],["MSG-60",570.8,577.3,1,4],["MSG-59",570.8,612.7,1,4],["ISC-57",570.8,648.1,1,4],["ISC-58",570.8,683.5,1,4],["ISC-59",570.8,718.9,1,4],["ISC-60",570.8,754.2,1,4],["ISC-61",570.8,789.6,1,4],["ISC-62",570.8,825.0,1,4],["ISC-75",104.1,865.7,0,4],["ISC-74",139.5,865.7,0,4],["ISC-73",174.9,865.7,0,4],["ISC-72",210.2,865.7,0,4],["ISC-71",245.6,865.7,0,4],["ISC-70",281.0,865.7,0,4],["ISC-69",316.4,865.7,0,4],["ISC-68",351.7,865.7,0,4],["ISC-67",387.1,865.7,0,4],["ISC-66",422.5,865.7,0,4],["ISC-65",457.9,865.7,0,4],["ISC-64",493.2,865.7,0,4],["ISC-63",528.6,865.7,0,4]];
+let S=[];
+const dropBin=s=>String(s||"").replace(/\s+(bin|binti)\s+/gi," ").replace(/\s+/g," ").trim();
+const cl=x=>({...x,n:dropBin(x.n),sv:dropBin(x.sv),ev:dropBin(x.ev)});
+S=S.map(cl);
+const ROWS=[["I",408],["H",470],["G",533],["F",593],["E",657],["D",719],["C",781],["B",843],["A",901]];
+const DOORS=[["D1",288],["D2",459],["D3",582],["D4",706],["D5",830]];
+const CX=325,START=[420,985];
+const VB={3:[40,110,775,945],4:[0,0,720,1010]};
+const wideMQ=matchMedia("(min-width: 900px)");let wide=false;
+const FAC={3:[["WC","Toilets",588,200],["Stairs","Stairs ST 16",648,160],["Stairs","Stairs ST 17",78,215],["Lift","Lift",62,290],["Stairs","Stairs ST 14",742,760],["Lift","Lifts 13, 14",731,880]],
+ 4:[["WC","Toilets",575,110],["Stairs","Stairs ST 16",645,95],["Stairs","Stairs ST 17",70,120],["Lift","Lift",30,198]]};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let byB=Object.fromEntries(S.map(x=>[x.b,x]));
+const pos=Object.fromEntries(BOOTHS.map(([c,x,y,v,f])=>[c,{x,y,v,f}]));
+const svg=document.getElementById("map");
+let floor=3,fac=false,found=new Set(),sel=null,route=[],tab="S";
+const API="https://script.google.com/macros/s/AKfycbw-57hhb4KYy6EkxSFm41xcO4nAiSTNW2dn5u1Q2m51gsUKJ_FcuyWLlMxosjEG1qxH-g/exec";
+let EV={},SVC={},db=null,live=false,KEY="",ME="",LECTS=[],CODES=null;try{KEY=localStorage.getItem("irexkey")||""}catch(x){}
+const roles=(b,e)=>{const s=byB[b],r=[];if(s.ev===e)r.push("ev");if(s.sv===e)r.push("sv");return r};
+const isDone=(b,r)=>!!(r==="ev"?EV[b]:SVC[b]);
+
+// ---------- drawing ----------
+function base3(){let h=`<rect x="48" y="118" width="${wide?937:762}" height="930" rx="6" fill="var(--floor)" stroke="var(--ink)" stroke-width="2"/>
+ <rect x="190" y="120" width="262" height="128" fill="${tab==="L"?"var(--sign)":"var(--oth)"}"/><text x="321" y="190" text-anchor="middle" font-size="20" font-weight="800" fill="${tab==="L"?"#141414":"var(--mute)"}">${tab==="L"?"STAGE · LAUNCH":"STAGE"}</text>
+ <rect x="68" y="298" width="482" height="62" fill="var(--oth)" opacity=".6"/><text x="190" y="334" text-anchor="middle" font-size="12" fill="var(--mute)">Audience seats</text>
+ <rect x="311" y="285" width="28" height="700" fill="var(--carpet)"/>
+ <rect x="190" y="912" width="100" height="112" fill="var(--oth)"/><text x="240" y="972" text-anchor="middle" font-size="11" fill="var(--mute)">Photo booth</text>
+ <rect x="352" y="946" width="120" height="22" rx="3" fill="var(--ink)"/><text x="412" y="961" text-anchor="middle" font-size="11" font-weight="800" fill="var(--bg)">REGISTRATION</text>
+ <rect x="490" y="946" width="70" height="22" rx="3" fill="var(--oth)"/><text x="525" y="961" text-anchor="middle" font-size="11" fill="var(--mute)">CLUB</text>
+ <rect x="672" y="850" width="118" height="120" fill="var(--oth)"/><text x="731" y="934" text-anchor="middle" font-size="13" font-weight="800" fill="var(--mute)">LIFT LOBBY</text>
+ <rect x="575" y="705" width="18" height="90" fill="var(--oth)"/><text x="584" y="700" text-anchor="middle" font-size="10" fill="var(--mute)">Alumni</text>
+ <rect x="628" y="672" width="20" height="120" fill="var(--oth)"/><rect x="628" y="860" width="20" height="110" fill="var(--oth)"/><text x="638" y="666" text-anchor="middle" font-size="10" fill="var(--mute)">Industry</text>
+ <rect x="590" y="830" width="20" height="110" fill="var(--oth)"/><text x="600" y="824" text-anchor="middle" font-size="10" fill="var(--mute)">APMM, TUDM</text>`;
+ DOORS.forEach(([d,y])=>{h+=`<circle cx="557" cy="${y}" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text x="557" y="${y+3.5}" text-anchor="middle" font-size="8" font-weight="800" fill="var(--ink)">${d}</text>`});
+ return h}
+function base4(){return `<rect x="100" y="40" width="440" height="130" fill="var(--oth)"/><text x="320" y="125" text-anchor="middle" font-size="18" font-weight="800" fill="var(--mute)">STAGE (BELOW)</text>
+ <rect x="55" y="172" width="485" height="660" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/><line x1="55" y1="172" x2="540" y2="832" stroke="var(--line)" stroke-width="2"/><line x1="540" y1="172" x2="55" y2="832" stroke="var(--line)" stroke-width="2"/>
+ <text x="297" y="470" text-anchor="middle" font-size="15" font-weight="800" fill="var(--mute)">OPEN VOID</text><text x="297" y="490" text-anchor="middle" font-size="12" fill="var(--mute)">Level 3 hall below</text>
+ <path d="M543 172H675V838H675V998H50V838H543Z" fill="var(--floor)" stroke="var(--ink)" stroke-width="2"/>
+ <rect x="618" y="195" width="52" height="195" fill="var(--oth)"/><rect x="618" y="420" width="52" height="195" fill="var(--oth)"/><rect x="618" y="640" width="52" height="185" fill="var(--oth)"/>
+ <rect x="88" y="945" width="262" height="42" fill="var(--oth)"/><rect x="395" y="945" width="225" height="42" fill="var(--oth)"/>
+ <text x="644" y="300" text-anchor="middle" font-size="10" fill="var(--mute)" transform="rotate(-90 644 300)">Stacking seats</text><text x="220" y="970" text-anchor="middle" font-size="10" fill="var(--mute)">Stacking seats</text>
+ <text x="585" y="840" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">Balcony</text>`}
+const PFX=new Set(["MUHAMMAD","MUHAMAD","MOHAMMAD","MOHAMAD","MOHD","MOHAMMED","MUHD","NUR","NURUL","NOR","NOOR","SITI","AHMAD","ABDUL","ABD","WAN","NIK","AINUL","NURUL"]);
+function shortN(n){const w=dropBin(n).split(/\s+/);let i=0;while(i<w.length-1&&i<2&&PFX.has(w[i].toUpperCase()))i++;return w[i]}
+const pk=p=>(p||"Other").trim().toUpperCase().replace(/-BL$/,"");
+const PC={BCM:["#3155d4","#fff"],BCVP:["#d6336c","#fff"],BGD:["#6f4bc9","#fff"],BGDA:["#ef7b2b","#1a1a1a"],BVM:["#e0b000","#1a1a1a"]};
+const pc=p=>PC[pk(p)]||["#1a1a1a","#fff"];
+const openP=new Set(),openR=new Set();const isEvB=c=>route.length>0&&route.includes(c)&&!!byB[c]&&byB[c].ev===evSel.value&&byB[c].sv!==evSel.value;const pOn=c=>!!byB[c]&&openP.has(pk(byB[c].p));
+const bl=c=>String(c).replace(/^PNJ-MSG-/,"PNJ-M");
+function draw(){
+ let h=floor===3?base3():base4();
+ h+=`<g id="path"></g>`;
+ BOOTHS.forEach(([c,x,y,v,f])=>{if(f!==floor)return;const w=v?9:30,hh=v?30:9,pilot=!!byB[c],pnj=c.startsWith("PNJ-MSG-"),msg=c.startsWith("MSG-")||pnj;
+  const fl=pOn(c)?pc(byB[c].p)[0]:found.has(c)?(isEvB(c)?"var(--signev)":"var(--sign)"):pilot?"var(--msgt)":pnj?"var(--pnj)":msg?"var(--msgt)":"var(--oth)";
+  h+=`<g class="bt" data-b="${c}" ${msg?`tabindex="${pilot?0:-1}" role="button" aria-label="Booth ${c}${pilot?", "+esc(byB[c].n):""}"`:""}><rect x="${x-w/2-3}" y="${y-hh/2-3}" width="${w+6}" height="${hh+6}" fill="transparent"/><rect x="${x-w/2}" y="${y-hh/2}" width="${w}" height="${hh}" rx="1.5" fill="${fl}" stroke="${found.has(c)||sel===c?"#141414":"none"}" stroke-width="${sel===c?2:1}"/>${msg?`<text x="${x}" y="${y+2.3}" ${v?`transform="rotate(-90 ${x} ${y})"`:""} text-anchor="middle" font-size="${v||pnj?5.8:6.5}" font-weight="${found.has(c)||sel===c?800:600}" fill="${pOn(c)?pc(byB[c].p)[1]:found.has(c)?"#141414":pilot?"var(--ink)":pnj?"var(--pnjk)":"var(--msg)"}" opacity="${found.has(c)||sel===c?1:.75}" class="num${found.has(c)||sel===c||pilot?" keep":""}" pointer-events="none">${pnj?"PNJ-M"+c.slice(8):"M "+c.slice(4)}</text>`:""}</g>`;
+});
+ FAC[floor].forEach(([k,l,x,y])=>{const ic=k==="WC"?`<circle cx="${x-4}" cy="${y-5.5}" r="1.9" fill="#fff"/><rect x="${x-6}" y="${y-2.8}" width="4" height="9" rx="1" fill="#fff"/><circle cx="${x+4}" cy="${y-5.5}" r="1.9" fill="#fff"/><path d="M${x+4} ${y-3}L${x+7.2} ${y+4}H${x+0.8}Z" fill="#fff"/><path d="M${x} ${y-7}V${y+7}" stroke="#fff" stroke-width="0.8"/>`:k==="Stairs"?`<path d="M${x-7} ${y+6}h4v-4h4v-4h4v-4h3" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`:`<rect x="${x-6}" y="${y-7.5}" width="12" height="15" rx="1.5" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M${x-3} ${y-1}L${x} ${y-5}L${x+3} ${y-1}ZM${x-3} ${y+1}L${x} ${y+5}L${x+3} ${y+1}Z" fill="#fff"/>`;
+  h+=`<g role="img" aria-label="${esc(l)}"><circle cx="${x}" cy="${y}" r="12" fill="#0a5cff" stroke="var(--bg)" stroke-width="1.5"/>${ic}<${"title"}>${esc(l)}</${"title"}><text class="fnm" x="${x}" y="${y+20}" text-anchor="middle" font-size="6.5" font-weight="800" fill="var(--fac)" stroke="var(--floor)" stroke-width="2.5" paint-order="stroke" pointer-events="none">${esc(l)}</text></g>`});
+ if(floor===3)ROWS.forEach(([r,y])=>{h+=`<text x="${CX}" y="${y+4}" text-anchor="middle" font-size="9" font-weight="800" fill="var(--ink)" stroke="var(--carpet)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" pointer-events="none">ROW ${r}</text>`});
+ if(floor===3){const up=[...new Set(route.length?route:[...found])].filter(c=>pos[c]&&pos[c].f===4),has=up.length>0;
+  let g=`<g class="mini" role="button" aria-label="Level 4 balcony above this area${has?`, ${up.length} of your booths`:""}. Tap to view" style="cursor:pointer;opacity:${has?.95:.6}"><g transform="translate(-1.3,90.6)"><rect x="546" y="172" width="127" height="665" rx="3" fill="var(--floor)" fill-opacity=".55" stroke="var(--sign)" stroke-opacity="${has?.9:.5}" stroke-width="1.4" stroke-dasharray="6 4"/><text x="0" y="0" transform="translate(664 182) rotate(90)" font-size="8.5" font-weight="800" letter-spacing=".5" fill="var(--mute)">LEVEL 4 ABOVE · TAP TO VIEW</text>`;
+  BOOTHS.forEach(([c,x,y,v,f])=>{if(f!==4||!c.startsWith("MSG-")||x<540||y>840)return;const on=up.includes(c),pl=!!byB[c];
+   g+=`<rect x="${x-4.5}" y="${y-15}" width="9" height="30" rx="1.5" fill="${pOn(c)?pc(byB[c].p)[0]:on?(isEvB(c)?"var(--signev)":"var(--sign)"):"var(--msgt)"}"${on?' stroke="#141414" stroke-width="1.2"':""}/><text x="${x}" y="${y+2}" transform="rotate(-90 ${x} ${y})" text-anchor="middle" font-size="5.5" font-weight="800" fill="${pOn(c)?pc(byB[c].p)[1]:on?"#141414":pl?"var(--ink)":"var(--msg)"}">M ${c.slice(4)}</text>`;
+   if(on)g+=`<text x="${x+8}" y="${y+2.5}" font-size="6.5" font-weight="${on?800:600}" fill="${on?"var(--sign)":"var(--mute)"}">${esc(shortN(byB[c].n))}</text>`});
+  up.forEach(c=>{const o=pos[c],i=route.indexOf(c);if(o.x<540||o.y>840)return;g+=`<circle cx="${o.x}" cy="${o.y}" r="12" fill="none" stroke="var(--sign)" stroke-width="2"/><circle class="mpulse2" cx="${o.x}" cy="${o.y}" r="12" fill="none" stroke="var(--sign)" stroke-width="3"/>`;if(i>=0)g+=`<circle cx="${o.x-20}" cy="${o.y}" r="9" fill="#141414"/><text x="${o.x-20}" y="${o.y+4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#98f59b">${i+1}</text>`});
+  h+=g+`</g></g>`}
+ h+=`<g id="pins"></g>`;
+ if(floor===3)h+=`<g><circle cx="${START[0]}" cy="${START[1]}" r="9" fill="var(--sign)" stroke="#141414" stroke-width="2"/><text x="${START[0]+14}" y="${START[1]+5}" font-size="13" font-weight="800" fill="var(--ink)">You start here</text></g>`;
+ svg.innerHTML=h;drawMarks();
+}
+function aisle(y){return ROWS.reduce((a,b)=>Math.abs(b[1]-y)<Math.abs(a[1]-y)?b:a)}
+function drawMarks(){
+ const pins=svg.querySelector("#pins"),pg=svg.querySelector("#path");let p="";
+ [...found].forEach(c=>{const o=pos[c];if(!o||o.f!==floor)return;const s=byB[c];
+  p+=`<circle class="pulse" cx="${o.x}" cy="${o.y}" r="10"/>`;
+  if(s&&!route.length){const fn=s.n.split(" ")[0],hh=o.v?15:4.5,bw=fn.length*4.3+8,bx=o.x-bw/2+bw*0.35,by=o.y-hh-3-11;
+   p+=`<rect x="${bx}" y="${by}" width="${bw}" height="11" rx="2" fill="#141414"/><text x="${bx+bw/2}" y="${by+7.9}" text-anchor="middle" font-size="7" font-weight="800" fill="#98f59b">${esc(fn)}</text>`}});
+ route.forEach((c,i)=>{const o=pos[c];if(o.f!==floor)return;const lx=o.x<CX?o.x-20:o.x+20,dn=roles(c,evSel.value).every(r=>isDone(c,r));
+  p+=`<circle cx="${lx}" cy="${o.y}" r="11" fill="${dn?"var(--ok)":"#141414"}"/><text x="${lx}" y="${o.y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${dn?"#fff":"#98f59b"}">${i+1}</text>`});
+ pins.innerHTML=p;
+ const r3=route.filter(c=>pos[c].f===3);
+ const leg=(pts,o)=>{const ay=Math.abs(o.x-CX)<30?o.y:aisle(o.y)[1];pts.push([CX,ay],[o.x,ay],[o.x,o.y])};
+ const line=pts=>`<polyline class="walk" points="${pts.map(q=>q.join(",")).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 8"/>`;
+ const one=sel&&pos[sel]&&(route.length||found.has(sel))?sel:(!route.length&&found.size===1?[...found][0]:null);
+ if(floor===3&&one&&pos[one]){const o=pos[one],t=o.f===3?o:{x:648,y:172};const pts=[START,[CX,START[1]]];leg(pts,t);pg.innerHTML=line(pts)+(o.f===4?`<text x="${t.x}" y="${t.y-14}" text-anchor="middle" font-size="9" font-weight="800" fill="var(--ink)" stroke="var(--floor)" stroke-width="3" paint-order="stroke">Up to Level 4</text>`:"")}
+ else pg.innerHTML="";
+}
+let vb=VB[3].slice(),anim=0;
+function zoomTo(t){const rm=matchMedia("(prefers-reduced-motion: reduce)").matches,from=vb.slice(),t0=performance.now();cancelAnimationFrame(anim);
+ const step=n=>{const k=rm?1:Math.min(1,(n-t0)/450),e=1-Math.pow(1-k,3);vb=from.map((v,i)=>v+(t[i]-v)*e);svg.setAttribute("viewBox",vb.join(" "));lod();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function setFloor(f){if(f===floor)return;floor=f;document.getElementById("f3").setAttribute("aria-pressed",f===3);document.getElementById("f4").setAttribute("aria-pressed",f===4);vb=VB[f].slice();svg.setAttribute("viewBox",vb.join(" "));draw();lod()}
+function lod(){const z=VB[floor][2]/vb[2],l=z<1.4?0:z<2.6?1:2;if(svg.dataset.lod!==String(l))svg.dataset.lod=l;const t="Level "+floor+(z>=1.15?" · "+(Math.round(z*10)/10)+"× zoom":""),fl=document.getElementById("flabel");if(fl.textContent!==t)fl.textContent=t}
+function focus(codes,withStart){codes=codes.filter(c=>pos[c]);if(codes.length&&!codes.some(c=>pos[c].f===floor))setFloor(pos[codes[0]].f);
+ const F=VB[floor],pts=codes.map(c=>pos[c]).filter(o=>o.f===floor);if(withStart&&floor===3)pts.push({x:START[0],y:START[1]});if(!pts.length)return zoomTo(F);
+ let x0=Math.min(...pts.map(p=>p.x))-130,x1=Math.max(...pts.map(p=>p.x))+130,y0=Math.min(...pts.map(p=>p.y))-90,y1=Math.max(...pts.map(p=>p.y))+90;
+ const r=F[2]/F[3];let w=x1-x0,h=y1-y0;if(w/h<r){const nw=h*r;x0-=(nw-w)/2;w=nw}else{const nh=w/r;y0-=(nh-h)/2;h=nh}
+ if(w<300){const k=300/w;x0-=(w*k-w)/2;y0-=(h*k-h)/2;w*=k;h*=k}
+ x0=Math.max(F[0],Math.min(x0,F[0]+F[2]-w));y0=Math.max(F[1],Math.min(y0,F[1]+F[3]-h));zoomTo([x0,y0,w,h])}
+
+// ---------- directions ----------
+function directions(c){const o=pos[c];
+ if(o.f===4){const side=o.y>835?"the back balcony, facing the stage,":"the side balcony, beside the rail,";
+  return ["This booth is upstairs on Level 4.","Take Stairs ST 16 (beside the toilets at the stage end) or a lift up to Level 4. Follow the signs if you are unsure.",`Walk along ${side} to ${c}.`]}
+ const rows=ROWS.map(r=>r[1]);let above=null,below=null;ROWS.forEach(r=>{if(r[1]<=o.y)above=r;if(r[1]>o.y&&!below)below=r});
+ const side=o.x<CX?"left":"right",out=["Start at Registration and walk onto the red carpet."];
+ if(Math.abs(o.x-CX)<30){out.push(`Walk up the carpet towards the stage. Stop ${above&&below?`between Row ${below[0]} and Row ${above[0]}`:`at Row ${(above||below)[0]}`}.`);out.push(`The booth is right beside the carpet, on your ${side}.`)}
+ else{const a=aisle(o.y),n=BOOTHS.filter(([k,x,y,v,f])=>f===3&&!v&&Math.abs(y-o.y)<6&&(o.x<CX?x<CX-30&&x>o.x:x>CX+30&&x<o.x)).length;
+  out.push(`Walk up the carpet to Row ${a[0]}.`);
+  const turnR=side==="right",upper=o.y<a[1],hand=(turnR?!upper:upper)?"right":"left";
+  out.push(o.v&&Math.abs(o.x-CX)>200?`Turn ${side} into the Row ${a[0]} aisle and walk to the ${side} wall. The booth is on the wall.`:(n?`Turn ${side} into the Row ${a[0]} aisle and pass ${n} booth${n===1?"":"s"}. The booth is on your ${hand}.`:`Turn ${side} into the Row ${a[0]} aisle. It is the first booth, on your ${hand}.`))}
+ if(o.x>CX+30){const d=DOORS.reduce((p,q)=>Math.abs(q[1]-o.y)<Math.abs(p[1]-o.y)?q:p);out.push(`Nearest side door: ${d[0]}.`)}
+ return out}
+
+// ---------- detail ----------
+const fmt=t=>{try{return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true})}catch(x){return ""}};
+const isL=()=>!!document.getElementById("ev").value;
+function applyRole(){const l=isL();document.getElementById("qLab").textContent=l?"Student, supervisor, evaluator or booth":"Student, supervisor or booth";document.getElementById("tabR").hidden=!l;document.getElementById("tabP").hidden=true;if(!ADMIN&&dashOpen)closeDash();if(!l&&tab==="R")setTab("S")}
+function pillsHTML(c){if(!isL())return "";let h="";if(EV[c])h+=`<span class="st ev">Evaluated</span>`;if(SVC[c])h+=`<span class="st ev">SV checked</span>`;return h}
+function showDetail(c){sel=c;const s=byB[c],d=document.getElementById("detail");
+ if(!s){const pn=c.startsWith("PNJ-MSG-");d.innerHTML=`<div class="row"><span class="chip"${pn?' style="background:var(--pnjk)"':""}>${esc(bl(c))}</span><span class="chip p">Level ${pos[c].f}</span></div><h2>${pn?"PNJ-M booth":"MSG booth"}</h2><p class="empty">No student is placed at this booth yet.</p><p class="h3">How to get there</p><ol class="dirs">${directions(c).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+  document.querySelectorAll(".res,.prow").forEach(r=>r.classList.toggle("on",r.dataset.b===c));draw();return}
+ const e=EV[c];
+ d.innerHTML=`<div class="row"><span class="chip">${esc(bl(s.b))}</span><span class="chip p">${esc(s.p)}</span>${isL()?`<span class="pills">${pillsHTML(c)}</span>`:""}</div><h2>${esc(s.n)}</h2>${s.t?`<p><b>${esc(s.t)}</b></p>`:""}${s.s?`<p>${esc(s.s)}</p>`:""}
+ <dl><dt>Supervisor</dt><dd>${esc(s.sv)}</dd>${isL()?`<dt>Evaluator</dt><dd>${esc(s.ev)}</dd>`:""}${e&&isL()?`<dt>Evaluated</dt><dd>${esc(fmt(e.at))}${e.by?` by ${esc(e.by)}`:""}</dd>`:""}${SVC[c]&&isL()?`<dt>SV checked</dt><dd>${esc(fmt(SVC[c].at))}${SVC[c].by?` by ${esc(SVC[c].by)}`:""}</dd>`:""}</dl>
+ <p class="h3">How to get there</p><ol class="dirs">${directions(c).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+`;
+ document.querySelectorAll(".res,.prow").forEach(r=>r.classList.toggle("on",r.dataset.b===c));draw()}
+
+// ---------- search ----------
+const q=document.getElementById("q"),sList=document.getElementById("sList"),sCount=document.getElementById("sCount");
+const isM=c=>c.startsWith("MSG-")||c.startsWith("PNJ-MSG-");
+function search(keep){const t=q.value.trim().toLowerCase();const hits=S.filter(s=>!t||[s.n,s.sv,isL()?s.ev:"",s.b,bl(s.b),s.p,s.t].some(v=>v.toLowerCase().includes(t)));
+ const tc=t.replace(/\s+/g,"-"),codes=t&&(/\d/.test(t)||t.includes("pnj"))?BOOTHS.map(b=>b[0]).filter(c=>isM(c)&&!byB[c]&&(c.toLowerCase().includes(tc)||bl(c).toLowerCase().replace(/[^a-z0-9]/g,"").includes(t.replace(/[^a-z0-9]/g,"")))).slice(0,12):[];
+ if(!keep){found=new Set(t?[...hits.map(h=>h.b),...codes]:[]);route=[]}
+ const nf=hits.length+codes.length;sCount.textContent=t?(nf?`${nf} booth${nf>1?"s":""} found`:"No match among placed students. Try part of a name or a booth number."):"Tap a programme to see its students. Or type a name or a booth number, such as PNJ-M03.";
+ const card=s=>`<li><button type="button" class="res${sel===s.b?" on":""}" data-b="${s.b}"><span class="tag" style="background:${pc(s.p)[0]};color:${pc(s.p)[1]}">${esc(bl(s.b))}</span><b>${esc(s.n)}</b><small>${esc(s.p)} · SV ${esc(s.sv)}</small>${isL()?`<small>Evaluator ${esc(s.ev)}</small>`:""}<span class="pills">${pillsHTML(s.b)}</span></button></li>`;
+ if(!t&&evSel.value){const me=evSel.value,sv=hits.filter(s=>s.sv===me),ev=hits.filter(s=>s.ev===me),srt=l=>l.slice().sort((a,b)=>a.b.localeCompare(b.b,undefined,{numeric:true}));
+  sCount.textContent=`Your students, ${me}. Type a name or booth to search everyone.`;
+  sList.innerHTML=[["Supervising",sv],["Evaluating",ev]].filter(x=>x[1].length).map(([k,l])=>`<li class="pg"><details open><summary><b>${k}</b><span>${l.length} student${l.length>1?"s":""}</span></summary><ul class="list">${srt(l).map(card).join("")}</ul></details></li>`).join("")+(sv.length||ev.length?"":`<li class="empty">No students are assigned to you yet.</li>`)+`<li><button type="button" class="linkbtn" data-act="who">Not ${esc(me)}? Sign out</button></li>`;
+  if(!keep){draw();focus([],true)}return}
+ if(!t){const G={};hits.forEach(s=>(G[pk(s.p)]=G[pk(s.p)]||[]).push(s));sList.innerHTML=`<li><button type="button" class="linkbtn" data-act="who">Lecturer? Select your name to see your students</button></li>`+Object.keys(G).sort().map(k=>`<li class="pg"><details data-p="${esc(k)}"${openP.has(k)?" open":""}><summary><b><i class="pdot" style="background:${pc(k)[0]}"></i>${esc(k)}</b><span>${G[k].length} student${G[k].length>1?"s":""}</span></summary><ul class="list">${G[k].sort((a,b)=>a.b.localeCompare(b.b,undefined,{numeric:true})).map(card).join("")}</ul></details></li>`).join("");if(!keep){draw();focus([],true)}return}
+ sList.innerHTML=hits.map(card).join("")+codes.map(c=>`<li><button type="button" class="res${sel===c?" on":""}" data-b="${c}"><span class="tag"${c.startsWith("PNJ")?' style="background:var(--pnjk)"':""}>${esc(bl(c))}</span><b>${c.startsWith("PNJ")?"PNJ-M booth":"MSG booth"}</b><small>Level ${pos[c].f} · no student assigned yet</small></button></li>`).join("");
+ if(!keep){draw();focus(t?[...hits.map(h=>h.b),...codes]:[],true)}}
+
+q.addEventListener("input",()=>search());
+sList.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-p]"))return;const k=d.dataset.p;if(d.open){openP.add(k);const bs=S.filter(s=>pk(s.p)===k).map(s=>s.b);found=new Set(bs);draw();focus(bs,true)}else{openP.delete(k);if(!openP.size){found=new Set();draw()}}},true);
+sList.addEventListener("click",e=>{if(e.target.closest("[data-act=who]")){if(ME){logout();evSel.value="";applyRole();search()}openWho(true);return}const b=e.target.closest(".res");if(!b)return;found=new Set([b.dataset.b]);showDetail(b.dataset.b);focus([b.dataset.b],true)});
+
+// ---------- route ----------
+const evSel=document.getElementById("ev"),rList=document.getElementById("rList"),rProg=document.getElementById("rProg");
+let evs=[];
+function buildPeople(){const cur=evSel.value;evs=LECTS.length?LECTS.slice():[...new Set(S.flatMap(s=>[s.ev,s.sv]))].filter(x=>x&&!/not assigned/i.test(x)).sort((a,b)=>a.replace(/^Dr\. /,"").localeCompare(b.replace(/^Dr\. /,"")));
+ evSel.innerHTML=`<option value="">Choose your name</option>`+evs.map(e=>`<option>${esc(e)}</option>`).join("");if(evs.includes(cur))evSel.value=cur}
+buildPeople();
+function setStudents(list){S=list.map(cl).sort((a,b)=>a.b.localeCompare(b.b));byB=Object.fromEntries(S.map(x=>[x.b,x]));buildPeople();if(typeof fillWho==="function"){fillWho();if(pendingHash)fromHash();if(!who.hidden&&evSel.value&&evs.includes(evSel.value))who.hidden=true}
+ document.getElementById("countBadge").textContent=`${S.length} student${S.length===1?"":"s"} placed`;
+ route=route.filter(c=>byB[c]);found=new Set([...found].filter(c=>pos[c]));refresh()}
+const cost=(a,b)=>(a.f!==b.f?2000:0)+Math.abs(a.y-b.y)+Math.abs(a.x-CX)+Math.abs(b.x-CX);
+function plan(e){const left=S.filter(s=>s.ev===e||s.sv===e).map(s=>s.b),out=[];let cur={x:START[0],y:START[1],f:3};
+ while(left.length){left.sort((a,b)=>cost(cur,pos[a])-cost(cur,pos[b]));const n=left.shift();out.push(n);cur=pos[n]}return out}
+// ---------- evaluation photos ----------
+let MYPH={},EVID=null,phBusy={};
+function photoHTML(b,r){if(!KEY||!ME)return "";const k=b+"_"+r,m=MYPH[k],bz=phBusy[k];
+ return `<div class="ph">${bz?`<span class="busy">${esc(bz)}</span>`:m?`<span class="ok">✓ Photo added ${esc(fmt(m))}</span>`:""}<label class="pbtn"><input type="file" accept="image/*" capture="environment" data-pb="${b}" data-pr="${r}">${m?"Replace photo":"📷 Add photo with student"}</label></div>`}
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(bl=>bl?ok(bl):no(new Error("Could not read the photo")),"image/jpeg",.8)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Could not read the photo"))};im.src=u})}
+const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
+async function uploadPhoto(b,r,file){const k=b+"_"+r;phBusy[k]="Uploading…";renderRoute(true);
+ try{const data=await b64(await shrink(file)),res=await post({action:"photo",b,r,data});MYPH[k]=res.at||Date.now();delete phBusy[k]}
+ catch(x){phBusy[k]="Upload failed: "+((x&&x.message)||"please try again");setTimeout(()=>{delete phBusy[k];renderRoute(true)},6000)}
+ renderRoute(true)}
+rList.addEventListener("change",e=>{const f=e.target.closest("input[data-pb]");if(!f||!f.files||!f.files[0])return;e.stopImmediatePropagation();uploadPhoto(f.dataset.pb,f.dataset.pr,f.files[0]);f.value=""},true);
+function renderRoute(keep){const e=evSel.value;if(!keep)sel=null;try{localStorage.setItem("irexev",e)}catch(x){}
+ if(!e){route=[];found=new Set();rList.innerHTML="";rProg.textContent="";if(!keep){draw();zoomTo(VB[floor])}return}
+ route=plan(e);found=new Set(route);const tasks=route.flatMap(b=>roles(b,e).map(r=>[b,r])),nd=tasks.filter(([b,r])=>isDone(b,r)).length;
+ rProg.textContent=`${nd} of ${tasks.length} checks done`;
+ const stop=(b,r)=>{const s=byB[b],i=route.indexOf(b),dn=isDone(b,r);return `<li class="stop${dn?" done":""}"><span class="n">${i+1}</span><button type="button" data-b="${b}"><b>${esc(bl(b))} · ${esc(s.n)}</b><small>${esc(s.p)} · Level ${pos[b].f}${r==="sv"?` · Evaluator ${esc(s.ev)}`:` · SV ${esc(s.sv)}`}</small><span class="pills">${pillsHTML(b)}</span></button><label><input type="checkbox" data-b="${b}" data-r="${r}"${dn?" checked":""}>${r==="ev"?"Evaluated":"SV checked"}</label>${photoHTML(b,r)}</li>`};
+ const svB=route.filter(b=>byB[b].sv===e),evB=route.filter(b=>byB[b].ev===e);
+ const grp=(k,col,label,list,r,empty)=>{const head=`<i class="gsw" style="background:${col}"></i>${label} (${list.length})`,items=list.map(b=>stop(b,r)).join("");
+  if(!list.length)return `<li class="grp">${head}</li><li class="hint">${empty}</li>`;
+  if(list.length<=4)return `<li class="grp">${head}</li>`+items;
+  return `<li class="rg"><details data-rg="${k}"${openR.has(k)?" open":""}><summary class="grp">${head}<span class="rgh">${openR.has(k)?"Hide":"Show all"}</span></summary><ul class="rgl">${items}</ul></details></li>`};
+ rList.innerHTML=grp("sv","var(--sign)","Supervising",svB,"sv","No placed supervisees yet.")+grp("ev","var(--signev)","Evaluating",evB,"ev","No placed students to evaluate yet.");
+ draw();if(!keep)focus(route,true)}
+rList.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-rg]"))return;if(d.open)openR.add(d.dataset.rg);else openR.delete(d.dataset.rg);const s=d.querySelector(".rgh");if(s)s.textContent=d.open?"Hide":"Show all"},true);
+evSel.addEventListener("change",()=>{renderRoute();if(!q.value.trim())search(true)});
+const BASE="https://msg-irex.github.io/";
+const slug=n=>String(n).toLowerCase().replace(/^dr\.?\s*/,"").replace(/'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+const linkFor=n=>BASE+(n===ME&&KEY?"?k="+KEY:"");
+const copyMsg=document.getElementById("copyMsg");
+async function copyText(t,ok){try{await navigator.clipboard.writeText(t);copyMsg.textContent=ok}catch(x){copyMsg.textContent="Copying was blocked here. Select and copy this: "+t}}
+document.getElementById("copyLink").addEventListener("click",()=>{const e=evSel.value;if(!e){copyMsg.textContent="Choose your name first.";return}copyText(linkFor(e),"Link copied. It opens this page straight to your students.")});
+document.getElementById("copyList").addEventListener("click",()=>{const e=evSel.value;if(!e){copyMsg.textContent="Choose your name first.";return}
+ const svB=route.filter(b=>byB[b].sv===e),evB=route.filter(b=>byB[b].ev===e),ln=b=>`${b}  ${byB[b].n} (${byB[b].p})`;
+ const t=`iREX 2026 · ${e}\n\nSupervising (${svB.length})\n${svB.map(ln).join("\n")||"None placed yet"}\n\nEvaluating (${evB.length})\n${evB.map(ln).join("\n")||"None placed yet"}\n\nMap: ${linkFor(e)}`;
+ copyText(t,"List copied. Paste it into a message or a document to print.")});
+document.getElementById("copyAll").addEventListener("click",async()=>{const t=(CODES||[]).map(([n,c])=>`${n}: ${BASE}?k=${c}`).join("\n");const el=document.getElementById("syncStatus");try{await navigator.clipboard.writeText(t);el.textContent=`Copied ${CODES.length} lecturer links. Send each lecturer only their own link.`}catch(x){el.textContent=t}});
+// who-are-you picker
+const who=document.getElementById("who"),whoSel=document.getElementById("whoSel");
+const fillWho=()=>{whoSel.innerHTML=`<option value="">Choose your name</option>`+evs.map(e=>`<option>${esc(e)}</option>`).join("")};
+const choose=n=>{if(!ME||n!==ME){openWho(true);return}evSel.value=n;who.hidden=true;applyRole();try{localStorage.removeItem("irexvisitor")}catch(x){}q.value="";search(true);setTab("R")};
+document.getElementById("whoGo").addEventListener("click",async()=>{const err=document.getElementById("whoErr"),pin=document.getElementById("whoPin").value.replace(/\D/g,"");if(!whoSel.value){whoSel.focus();return}if(pin.length!==6){err.textContent="Please enter the 6-digit code.";return}
+ err.textContent="Checking…";const d=await load(pin);if(d&&d.me&&d.me===whoSel.value){err.textContent="";login(pin,d)}else err.textContent=d?"That code doesn't match your name. Please check your message.":"Could not connect. Please check your internet and try again."});
+const whoA=document.getElementById("whoA"),whoB=document.getElementById("whoB");
+function openWho(lect){fillWho();if(evSel.value)whoSel.value=evSel.value;whoA.hidden=!!lect;whoB.hidden=!lect;who.hidden=false;(lect?whoSel:document.getElementById("whoLect")).focus()}
+document.getElementById("whoLect").addEventListener("click",()=>{whoA.hidden=true;whoB.hidden=false;whoSel.focus()});
+document.getElementById("whoBack").addEventListener("click",()=>{whoB.hidden=true;whoA.hidden=false});
+document.getElementById("whoSkip").addEventListener("click",()=>{who.hidden=true;logout();evSel.value="";try{localStorage.removeItem("irexev")}catch(x){}applyRole();q.value="";search();try{localStorage.setItem("irexvisitor","1")}catch(x){}});
+const _qk=new URLSearchParams(location.search).get("k");let pendingHash=window.__K?"k="+window.__K:(_qk?"k="+_qk:location.hash.slice(1));
+function fromHash(){const hs=pendingHash;if(hs.startsWith("k=")){pendingHash="";const pin=hs.slice(2).replace(/\D/g,"");try{history.replaceState(null,"",location.pathname)}catch(x){}load(pin).then(d=>{if(d&&d.me)login(pin,d);else{openWho(true);document.getElementById("whoErr").textContent="This link is not recognised. Choose your name and enter your code."}});return true}if(!hs.startsWith("l-"))return false;const n=evs.find(x=>"l-"+slug(x)===hs);if(!n)return false;pendingHash="";choose(n);return true}
+addEventListener("hashchange",()=>{pendingHash=location.hash.slice(1);fromHash()});
+rList.addEventListener("change",async e=>{const c=e.target.closest("input[data-b]");if(!c)return;const b=c.dataset.b,r=c.dataset.r,M=r==="sv"?SVC:EV,on=c.checked,prev=M[b];
+ if(on)M[b]={by:ME,at:Date.now()};else delete M[b];refresh();
+ try{const res=await post({action:"tick",b,r,on});if(res.ticks){EV=res.ticks.ev||{};SVC=res.ticks.sv||{};refresh()}}
+ catch(x){if(prev)M[b]=prev;else delete M[b];refresh();setSync("Could not save the tick: "+((x&&x.message)||"please try again")+".")}});
+rList.addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(b){showDetail(b.dataset.b);focus([b.dataset.b])}});
+
+// ---------- progress ----------
+// ---------- coordinator dashboard ----------
+let ADMIN=false,PHOTOS=[],THUMB={},galN=12;const openD=new Set();
+const mytDay=t=>{const d=new Date(t+8*3600e3);return d.getUTCMonth()===11?d.getUTCDate():0};
+function lectStats(){return LECTS.map(L=>{const sv=S.filter(s=>s.sv===L),ev=S.filter(s=>s.ev===L),svd=sv.filter(s=>SVC[s.b]).length,evd=ev.filter(s=>EV[s.b]).length,ph=PHOTOS.filter(p=>p.by===L);
+ const ts=[...Object.values(EV),...Object.values(SVC)].filter(x=>x&&x.by===L).map(x=>x.at).concat(ph.map(p=>p.at)),last=ts.length?Math.max(...ts):0;
+ const wait=[...sv.filter(s=>!SVC[s.b]).map(s=>[s,"SV check"]),...ev.filter(s=>!EV[s.b]).map(s=>[s,"evaluation"])];
+ return {L,sv:sv.length,svd,ev:ev.length,evd,ph:ph.length,last,wait}}).filter(x=>x.sv+x.ev>0).sort((a,b)=>b.wait.length-a.wait.length||a.L.localeCompare(b.L))}
+function nudge(x){const code=(CODES||[]).find(c=>c[0]===x.L);const lines=x.wait.map(([s,r])=>`${bl(s.b)} ${s.n} (${r})`).join("\n");
+ const msg=`Salam ${x.L}\n\nJust a reminder for iREX. Still waiting:\n${lines}\n\nTick once done.`+(code?`\n\nYour link: ${BASE}?k=${code[1]}`:"");return "https://wa.me/?text="+encodeURIComponent(msg)}
+function renderDash(){const box=document.getElementById("dash");box.hidden=!ADMIN;if(!ADMIN)return;
+ const ne=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length,T=S.length;
+ document.getElementById("dKpi").innerHTML=[["Evaluated",ne,T],["SV checked",ns,T],["Photos",PHOTOS.length,0]].map(([l,v,t])=>`<div class="kpi"><b>${v}${t?`<small> of ${t}</small>`:""}</b><span>${l}</span>${t?`<i style="width:${T?v/t*100:0}%"></i>`:""}</div>`).join("");
+ const all=[...Object.values(EV),...Object.values(SVC)].filter(Boolean);
+ document.getElementById("dDays").textContent="Ticks by day: "+[16,17,18].map(d=>`${d} Dec ${all.filter(x=>mytDay(x.at)===d).length}`).join(" · ");
+ document.getElementById("dLect").innerHTML=lectStats().map(x=>{const k=x.wait.length,o=openD.has(x.L);return `<li><details data-l="${esc(x.L)}"${o?" open":""}><summary><span class="dn"><b>${esc(x.L)}</b><small>SV ${x.svd}/${x.sv} · Evaluated ${x.evd}/${x.ev} · 📷 ${x.ph}${x.last?` · last ${esc(fmt(x.last))}`:" · not started"}</small></span><span class="dst${k?"":" ok"}">${k?`${k} to go`:"All done"}</span></summary>${k?`<ul class="dw">${x.wait.map(([s,r])=>`<li><span class="tag" style="background:${pc(s.p)[0]};color:${pc(s.p)[1]}">${esc(bl(s.b))}</span>${esc(s.n)} <small>${r}</small></li>`).join("")}</ul><a class="btn wa" href="${nudge(x)}" target="_blank" rel="noopener">Send WhatsApp reminder</a>`:`<p class="hint">Everything is ticked.</p>`}</details></li>`}).join("")||`<li class="hint">No lecturers yet.</li>`;
+ const fl=document.getElementById("fLect"),fp=document.getElementById("fProg"),cl=fl.value,cp=fp.value;
+ const ls=[...new Set(PHOTOS.map(p=>p.by))].sort(),ps=[...new Set(PHOTOS.map(p=>byB[p.b]?pk(byB[p.b].p):"").filter(Boolean))].sort();
+ fl.innerHTML=`<option value="">All lecturers</option>`+ls.map(n=>`<option${n===cl?" selected":""}>${esc(n)}</option>`).join("");
+ fp.innerHTML=`<option value="">All programmes</option>`+ps.map(n=>`<option${n===cp?" selected":""}>${esc(n)}</option>`).join("");
+ const L=PHOTOS.filter(p=>(!fl.value||p.by===fl.value)&&(!fp.value||(byB[p.b]&&pk(byB[p.b].p)===fp.value))).sort((a,b)=>b.at-a.at),shown=L.slice(0,galN);
+ const noPh=S.filter(s=>EV[s.b]&&!PHOTOS.some(p=>p.b===s.b&&p.r==="ev"));
+ document.getElementById("dNoPh").textContent=(PHOTOS.length?`${L.length} photo${L.length===1?"":"s"}. `:"No photos uploaded yet. ")+(noPh.length?`Evaluated without a photo: ${noPh.map(s=>bl(s.b)).join(", ")}.`:"");
+ document.getElementById("dGal").innerHTML=shown.map(p=>{const s=byB[p.b];return `<li><a href="${/^https:\/\//.test(p.url)?esc(p.url):"#"}" target="_blank" rel="noopener"><img alt="" data-id="${esc(p.id)}"${THUMB[p.id]?` src="${THUMB[p.id]}"`:""}><b>${esc(bl(p.b))} · ${esc(p.n)}</b><small>${p.r==="sv"?"Supervisor":"Evaluator"}: ${esc(p.by)}</small><small>${esc(fmt(p.at))}</small></a></li>`}).join("");
+ document.getElementById("dMore").hidden=L.length<=galN;
+ loadThumbs(shown.map(p=>p.id))}
+async function loadThumbs(ids){ids=ids.filter(id=>id&&!(id in THUMB));if(!ids.length)return;ids.forEach(id=>THUMB[id]="");
+ try{const r=await fetch(API+"?api=1&k="+encodeURIComponent(KEY)+"&thumbs="+ids.join(","));const d=await r.json();Object.assign(THUMB,(d&&d.thumbs)||{})}catch(x){}
+ document.querySelectorAll("#dGal img[data-id]").forEach(im=>{const t=THUMB[im.dataset.id];if(t&&!im.getAttribute("src"))im.src=t})}
+document.getElementById("dLect").addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-l]"))return;if(d.open)openD.add(d.dataset.l);else openD.delete(d.dataset.l)},true);
+["fLect","fProg"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{galN=12;renderDash()}));
+document.getElementById("dMore").addEventListener("click",()=>{galN+=12;renderDash()});
+function renderProgress(){renderDash();const nd=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length;
+ document.getElementById("pHead").textContent=`Evaluators ${nd} of ${S.length} · Supervisors ${ns} of ${S.length}`;
+ document.getElementById("pBar").style.width=((nd+ns)/(S.length*2)*100)+"%";
+ document.getElementById("pSub").textContent="Booths with checks still to do are listed first.";
+ const sc=s=>(EV[s.b]?1:0)+(SVC[s.b]?1:0);const order=S.slice().sort((a,b)=>sc(a)-sc(b)||a.b.localeCompare(b.b));
+ document.getElementById("pList").innerHTML=order.map(s=>{const e=EV[s.b];return `<li><button type="button" class="prow${sel===s.b?" on":""}" data-b="${s.b}"><span class="tag" style="background:${pc(s.p)[0]};color:${pc(s.p)[1]}">${esc(bl(s.b))}</span><b>${esc(s.n)}</b><small>Evaluator ${esc(s.ev)}${e?` · done ${esc(fmt(e.at))}`:" · waiting"}${EVID&&EVID[s.b+"_ev"]?" · 📷 photo":""}</small><small>Supervisor ${esc(s.sv)}${SVC[s.b]?` · done ${esc(fmt(SVC[s.b].at))}`:" · waiting"}${EVID&&EVID[s.b+"_sv"]?" · 📷 photo":""}</small><span class="pills">${pillsHTML(s.b)}</span></button></li>`}).join("")}
+document.getElementById("pList").addEventListener("click",e=>{const b=e.target.closest(".prow");if(!b)return;found=new Set([b.dataset.b]);showDetail(b.dataset.b);focus([b.dataset.b],true)});
+
+// ---------- tabs, map ----------
+const LP=[["3:00","3:05","Arrival of the President and Founder of MSU","Announcement of the arrival of Professor Tan Sri Dato' Wira Dr. Mohd Shukri Ab Yajid.",0],
+ ["3:05","3:10","National Anthem and MSU Song","Negaraku, followed by the MSU Official Song. Guests are requested to be seated.",0],
+ ["3:10","3:20","Montage Presentation","Screening of the event montage and throwback highlights.",0],
+ ["3:20","3:35","President's Speech","Invitation to Professor Tan Sri Dato' Wira Dr. Mohd Shukri Ab Yajid to deliver his speech.",0],
+ ["3:35","3:45","Official Launching Ceremony","Launching gimmick with the President.",1],
+ ["3:45","4:00","MOU Exchange Ceremony","Exchange of Memoranda of Understanding (MOU) with industry partners.",1],
+ ["4:00","4:10","Group Photography with Industry Partners","Official group photograph with the President and industry partners.",0],
+ ["4:10","4:15","Yayasan MSU Contribution Presentation","Presentation of the Yayasan MSU mock cheque.",1],
+ ["4:15","4:25","Group Photography with Students","Official group photograph with participating students.",0],
+ ["4:25","4:30","Closing and End of Ceremony","Final announcement and conclusion of the official programme.",0]];
+const myt=t=>{const [hh,mm]=t.split(":").map(Number);return Date.UTC(2026,11,16,hh+12-8,mm)};
+function lState(){const now=Date.now(),s=myt("3:00"),e=myt("4:30");let cur=-1;LP.forEach((it,i)=>{if(now>=myt(it[0])&&now<myt(it[1]))cur=i});return {now,s,e,cur}}
+function renderBar(){const {now,s,e,cur}=lState(),b=document.getElementById("lbar");let t;
+ if(now<s){const d=Math.ceil((s-now)/86400000),m=Math.round((s-now)/60000);t=`<span>Official launching · <b>Wed, 16 Dec, 3:00 pm</b> · Chancellor Hall</span><span>${m<=180?`Starts in ${m} min`:d<=1?"Starts tomorrow":`Starts in ${d} days`}</span>`}
+ else if(now<e)t=`<span class="live">Live now</span><span>Official launching: <b>${esc(cur>=0?LP[cur][2]:"In progress")}</b></span>`;
+ else t=`<span>Official launching held on <b>Wed, 16 Dec</b>. See the programme.</span>`;
+ b.innerHTML=t}
+function renderLaunch(){const {now,s,e,cur}=lState();
+ document.getElementById("lNow").textContent=now<s?"":now<e?"Happening now is highlighted.":"The official launching has ended.";
+ document.getElementById("tl").innerHTML=LP.map((it,i)=>{const past=now>=myt(it[1]);return `<li class="${it[4]?"key ":""}${i===cur?"now":past?"past":""}"><time>${it[0]}<small>to ${it[1]} pm</small></time><div><b>${esc(it[2])}</b><p>${esc(it[3])}</p>${i===cur?`<span class="npill">Now</span>`:""}${it[4]?`<span class="kpill">Key moment</span>`:""}</div></li>`}).join("")}
+document.getElementById("lbar").addEventListener("click",()=>{setTab("L");document.getElementById("tabL").scrollIntoView({block:"nearest"})});
+
+setInterval(()=>{renderBar();if(tab==="L")renderLaunch()},30000);
+const tabs={S:"tabS",R:"tabR",L:"tabL"};
+function setTab(k){tab=k;Object.entries(tabs).forEach(([n,id])=>{const on=n===k;document.getElementById(id).setAttribute("aria-selected",on);document.getElementById("pane"+n).hidden=!on});
+ sel=null;document.getElementById("detail").innerHTML=``;
+ if(k==="S")search();else if(k==="R")renderRoute();else if(k==="P"){route=[];found=new Set();renderProgress();draw();zoomTo(VB[floor])}else{route=[];found=new Set();renderLaunch();setFloor(3);draw();zoomTo([110,110,420,512])}}
+Object.entries(tabs).forEach(([k,id])=>document.getElementById(id).addEventListener("click",()=>setTab(k)));
+svg.addEventListener("click",e=>{if(dragged){dragged=false;return}if(e.target.closest(".mini")){const up=[...new Set(route.length?route:[...found])].filter(c=>pos[c]&&pos[c].f===4);setFloor(4);focus(up);return}const g=e.target.closest(".bt");if(g&&isM(g.dataset.b)){if(!route.length)found=new Set([g.dataset.b]);showDetail(g.dataset.b)}});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".bt");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showDetail(g.dataset.b)}});
+
+// manual zoom and pan
+function setVB(a){cancelAnimationFrame(anim);vb=a;svg.setAttribute("viewBox",vb.join(" "));lod()}
+const scl=()=>Math.max(vb[2]/svg.clientWidth,vb[3]/svg.clientHeight);
+function toSvg(x,y){const r=svg.getBoundingClientRect(),s=scl(),ox=(svg.clientWidth*s-vb[2])/2,oy=(svg.clientHeight*s-vb[3])/2;return [vb[0]-ox+(x-r.left)*s,vb[1]-oy+(y-r.top)*s]}
+function zoomFrom(base,k,c){const F=VB[floor],nw=Math.min(F[2]*1.3,Math.max(70,base[2]*k)),r=nw/base[2];return [c[0]-(c[0]-base[0])*r,c[1]-(c[1]-base[1])*r,nw,base[3]*r]}
+function zoomBy(k){setVB(zoomFrom(vb,k,[vb[0]+vb[2]/2,vb[1]+vb[3]/2]))}
+document.getElementById("zin").addEventListener("click",()=>zoomBy(.65));document.getElementById("zfit").addEventListener("click",()=>zoomTo(VB[floor]));
+document.getElementById("zout").addEventListener("click",()=>zoomBy(1/.65));
+svg.addEventListener("wheel",e=>{e.preventDefault();setVB(zoomFrom(vb,e.deltaY>0?1.15:1/1.15,toSvg(e.clientX,e.clientY)))},{passive:false});
+const ptrs=new Map();let dragged=false,pinch=null,last=null,moved=0;
+svg.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===1){last=[e.clientX,e.clientY];moved=0;dragged=false}
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:vb.slice(),c:toSvg((a[0]+b[0])/2,(a[1]+b[1])/2)}}});
+addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size>=2&&pinch){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>0){setVB(zoomFrom(pinch.vb,pinch.d/d,pinch.c));dragged=true}return}
+ if(ptrs.size===1&&last){const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){const s=scl();setVB([vb[0]-dx*s,vb[1]-dy*s,vb[2],vb[3]]);dragged=true}last=[e.clientX,e.clientY]}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===1){last=[...ptrs.values()][0]}if(!ptrs.size)last=null};
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+const fig=document.querySelector(".fig");
+function setBig(on){fig.classList.toggle("big",on);document.body.style.overflow=on?"hidden":"";document.getElementById("bigBtn").setAttribute("aria-pressed",on);if(on)document.getElementById("closeBig").focus()}
+document.getElementById("bigBtn").addEventListener("click",()=>setBig(true));
+document.getElementById("closeBig").addEventListener("click",()=>{setBig(false);document.getElementById("bigBtn").focus()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&fig.classList.contains("big"))setBig(false)});
+document.getElementById("f3").addEventListener("click",()=>setFloor(3));
+document.getElementById("f4").addEventListener("click",()=>setFloor(4));
+
+
+function refresh(){if(dashOpen)renderProgress();if(tab==="S")search(true);else if(tab==="R")renderRoute(true);if(sel)showDetail(sel);else draw()}
+function setSync(t){document.getElementById("sync").textContent=t}
+
+// ---------- lecturer codes (coordinator) ----------
+function renderCodes(){const q=(document.getElementById("codeQ").value||"").trim().toLowerCase(),L=(CODES||[]).filter(([n])=>!q||n.toLowerCase().includes(q));
+ document.getElementById("codeList").innerHTML=L.map(([n,c])=>`<li><span class="cn">${esc(n)}</span><b class="cc">${esc(c)}</b><button type="button" class="ccopy" data-c="${esc(c)}">Copy link</button></li>`).join("")||`<li class="hint">No lecturer found.</li>`}
+document.getElementById("showCodes").addEventListener("click",e=>{const b=document.getElementById("codeBox"),open=b.hidden;b.hidden=!open;e.currentTarget.setAttribute("aria-expanded",open);e.currentTarget.textContent=open?"Hide lecturer codes":"Show lecturer codes";if(open){renderCodes();document.getElementById("codeQ").focus()}});
+document.getElementById("codeQ").addEventListener("input",renderCodes);
+document.getElementById("codeList").addEventListener("click",async e=>{const b=e.target.closest(".ccopy");if(!b)return;const t=BASE+"?k="+b.dataset.c;try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(x){b.textContent=t}setTimeout(()=>{b.textContent="Copy link"},2000)});
+// ---------- coordinator dashboard overlay ----------
+let dashOpen=false,tipT=0;
+const dashOv=document.createElement("div");dashOv.className="dashov";dashOv.id="dashOv";dashOv.hidden=true;dashOv.setAttribute("role","dialog");dashOv.setAttribute("aria-label","Coordinator dashboard");
+dashOv.innerHTML=`<div class="dashbar"><h2>Coordinator dashboard</h2><button type="button" class="btn" id="dashClose">Close</button></div>`;
+document.body.appendChild(dashOv);{const pp=document.getElementById("paneP");dashOv.appendChild(pp);pp.hidden=false}
+function openDash(){dashOpen=true;dashOv.hidden=false;document.body.style.overflow="hidden";renderProgress();document.getElementById("dashClose").focus()}
+function closeDash(){dashOpen=false;dashOv.hidden=true;document.body.style.overflow=""}
+document.getElementById("dashClose").addEventListener("click",closeDash);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&dashOpen)closeDash()});
+document.getElementById("eyeBtn").addEventListener("click",()=>{if(ADMIN){openDash();return}const t=document.getElementById("eyeTip");t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,2200)});
+document.getElementById("pList").addEventListener("click",e=>{if(e.target.closest(".prow"))closeDash()});
+// ---------- live data (Google Apps Script) ----------
+async function load(k){try{const r=await fetch(API+"?api=1&k="+encodeURIComponent(k||"")+"&t="+Date.now());const d=await r.json();return d&&d.ok?d:null}catch(x){return null}}
+async function post(o){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...o,k:KEY})});const d=await r.json();if(!d||!d.ok)throw new Error((d&&d.error)||"Could not save");return d}
+function apply(d){if(!d)return;LECTS=d.lecturers||[];ADMIN=!!(d.me&&d.me===ME&&d.admin);PHOTOS=(ADMIN&&d.photos)||[];
+ if(d.me&&d.me===ME){EV=(d.ticks&&d.ticks.ev)||{};SVC=(d.ticks&&d.ticks.sv)||{};const m=d.mine||{};Object.keys(m).forEach(k=>{MYPH[k]=m[k]});CODES=d.codes||null;
+  const sb=document.getElementById("syncBox");sb.hidden=!d.admin;if(d.admin){document.getElementById("aSheet").href=d.sheetUrl;document.getElementById("aFolder").href=d.folderUrl;document.getElementById("aFolder").textContent=`Open evaluation photos (${d.photoCount||0})`;document.getElementById("syncStatus").textContent=d.problems&&d.problems.length?"Check the sheet: "+d.problems.join("; "):""}}
+ setStudents(d.students||[]);
+ const t=new Date(d.at||Date.now());document.getElementById("updatedAt").textContent="Map updated "+t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kuala_Lumpur"})+", "+t.toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kuala_Lumpur"});
+ setSync("Live: the map refreshes every minute.");applyRole();if(dashOpen)renderProgress()}
+function login(k,d){KEY=k;ME=d.me;try{localStorage.setItem("irexkey",k)}catch(x){}apply(d);document.getElementById("meLine").innerHTML=`Signed in as <b>${esc(ME)}</b>. <button type="button" class="linkbtn" id="signOut">Not you? Sign out</button>`;document.getElementById("signOut").onclick=()=>{logout();evSel.value="";applyRole();search();openWho(false)};buildPeople();fillWho();choose(ME)}
+function logout(){ADMIN=false;PHOTOS=[];KEY="";ME="";EV={};SVC={};MYPH={};CODES=null;document.getElementById("syncBox").hidden=true;try{localStorage.removeItem("irexkey");localStorage.removeItem("irexev")}catch(x){}}
+async function poll(){const d=await load(KEY);if(!d){setSync("Offline: showing the last update. Retrying…");return}if(KEY&&!d.me){logout();evSel.value="";applyRole()}apply(d)}
+let visitor=false;try{visitor=localStorage.getItem("irexvisitor")==="1"}catch(x){}
+search();renderBar();lod();fillWho();applyRole();setSync("Loading the latest placements…");
+(async()=>{const hasLink=pendingHash.startsWith("k=");
+ if(hasLink){fromHash()}
+ else if(KEY){const d=await load(KEY);if(d&&d.me)login(KEY,d);else{logout();apply(d);if(!visitor)openWho(false)}}
+ else{apply(await load(""));if(!visitor)openWho(pendingHash.startsWith("l-"));}
+ if(!hasLink&&!KEY&&pendingHash.startsWith("l-")){const n=evs.find(x=>"l-"+slug(x)===pendingHash);if(n)whoSel.value=n;pendingHash=""}
+ setInterval(poll,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()})})();
+}
+</script>
+</body>
+</html>
