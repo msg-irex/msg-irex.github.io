@@ -584,12 +584,20 @@ rList.addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if
 sList.addEventListener("click",e=>{const b=e.target.closest(".res");if(b)jumpToMap(b)});
 
 /* Remember place when the lecturer leaves for the FYP System */
-function saveSpot(){try{sessionStorage.setItem("irexspot",JSON.stringify({t:Date.now(),y:scrollY,sel:sel||null,by:backList.hidden?null:backY}))}catch(x){}}
+function saveSpot(){try{localStorage.setItem("irexspot",JSON.stringify({t:Date.now(),y:scrollY,sel:sel||null,by:backList.hidden?null:backY,me:ME||""}))}catch(x){}}
 addEventListener("pagehide",saveSpot);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveSpot()});
-document.querySelectorAll('a[href^="https://fyp.msu.edu.my"]').forEach(a=>a.addEventListener("click",saveSpot));
-(function(){let sp=null;try{sp=JSON.parse(sessionStorage.getItem("irexspot")||"null")}catch(x){}if(!sp||Date.now()-sp.t>6*3600e3)return;let n=0;const iv=setInterval(()=>{n++;if(n>40){clearInterval(iv);return}if(!Object.keys(byB||{}).length||!who.hidden)return;clearInterval(iv);
- setTimeout(()=>{try{if(sp.sel&&byB[sp.sel]&&pos[sp.sel]){if(!route.length)found=new Set([sp.sel]);showDetail(sp.sel);focus([sp.sel],true)}}catch(x){}
- scrollTo(0,sp.y);if(sp.by!=null&&isPhone()){backY=sp.by;document.getElementById("backTxt").textContent=ME?"My students":"Back to list";backList.hidden=false;backArmed=Date.now()+1500;updDock()}},400)},300)})();
+document.addEventListener("click",e=>{if(e.target.closest('a[href^="https://fyp.msu.edu.my"]'))saveSpot()},true);
+(function(){let sp=null;try{sp=JSON.parse(localStorage.getItem("irexspot")||"null")}catch(x){}if(!sp||Date.now()-sp.t>3*3600e3||sp.y<50)return;
+ try{history.scrollRestoration="manual"}catch(x){}
+ const t0=Date.now();const iv=setInterval(()=>{if(Date.now()-t0>25000){clearInterval(iv);return}
+  if(!Object.keys(byB||{}).length||!who.hidden)return;
+  if(sp.me&&(ME!==sp.me||!rList.children.length))return;
+  clearInterval(iv);
+  const go=()=>{scrollTo(0,sp.y)};
+  setTimeout(()=>{try{if(sp.sel&&byB[sp.sel]&&pos[sp.sel]){if(!route.length)found=new Set([sp.sel]);showDetail(sp.sel);focus([sp.sel],true)}}catch(x){}
+   go();setTimeout(go,500);setTimeout(go,1200);
+   if(sp.by!=null&&isPhone()){backY=sp.by;document.getElementById("backTxt").textContent=ME?"My students":"Back to list";backList.hidden=false;backArmed=Date.now()+2500;updDock()}
+   try{localStorage.removeItem("irexspot")}catch(x){}},600)},250)})();
 document.getElementById("dMore").addEventListener("click",()=>{galN+=12;renderDash()});
 function renderProgress(){renderDash();const nd=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length;
  document.getElementById("pHead").textContent=`Evaluators ${nd} of ${S.length} · Supervisors ${ns} of ${S.length}`;
