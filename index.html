@@ -56,6 +56,7 @@ button,input,select{font:inherit;color:inherit}
 .zoom button:active{background:var(--sign)!important}
 .zoom svg{width:18px!important;height:18px!important}
 @media(min-width:900px){.zoom button{width:44px!important;height:44px!important}.zoom svg{width:20px!important;height:20px!important}}
+.sync:empty{display:none}
 /* Tidy */
 .sub span{white-space:nowrap!important}
 .lbar .cd{margin-left:auto!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;border:1px solid var(--ink)!important;border-radius:2px!important;padding:3px 8px!important;white-space:nowrap!important}
@@ -649,7 +650,7 @@ function apply(d){if(!d)return;LECTS=d.lecturers||[];ADMIN=!!(d.me&&d.me===ME&&d
   const sb=document.getElementById("syncBox");sb.hidden=!d.admin;if(d.admin){document.getElementById("aSheet").href=d.sheetUrl;document.getElementById("aFolder").href=d.folderUrl;document.getElementById("aFolder").textContent=`Open evaluation photos (${d.photoCount||0})`;document.getElementById("syncStatus").textContent=d.problems&&d.problems.length?"Check the sheet: "+d.problems.join("; "):""}}
  setStudents(d.students||[]);
  const t=new Date(d.at||Date.now());document.getElementById("updatedAt").textContent="Map updated "+t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kuala_Lumpur"})+", "+t.toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kuala_Lumpur"});
- setSync("Live: the map refreshes every minute.");applyRole();if(dashOpen)renderProgress()}
+ setSync("");applyRole();if(dashOpen)renderProgress()}
 function login(k,d){KEY=k;ME=d.me;try{localStorage.setItem("irexkey",k)}catch(x){}apply(d);document.getElementById("meLine").innerHTML=`Signed in as <b>${esc(ME)}</b>. <button type="button" class="linkbtn" id="signOut">Not you? Sign out</button>`;document.getElementById("signOut").onclick=()=>{logout();evSel.value="";applyRole();search();openWho(false)};buildPeople();fillWho();choose(ME)}
 function logout(){ADMIN=false;PHOTOS=[];KEY="";ME="";EV={};SVC={};MYPH={};CODES=null;document.getElementById("syncBox").hidden=true;try{localStorage.removeItem("irexkey");localStorage.removeItem("irexev")}catch(x){}}
 async function poll(){const d=await load(KEY);if(!d){setSync("Offline: showing the last update. Retrying…");return}if(KEY&&!d.me){logout();evSel.value="";applyRole()}apply(d)}
