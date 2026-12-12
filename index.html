@@ -627,34 +627,46 @@ async function souvShots(){let shots=[];try{const r=await fetch(API+"?api=1&myth
  for(const s of shots){let loc=null;try{loc=localStorage.getItem("irexph_"+ME+"_"+s.b+"_"+s.r)}catch(x){}s.img=await loadImg(loc||s.src)}
  return shots}
 function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+function drawStamp(x,cx,cy,R,ang){const RED="#c8102e";x.save();x.translate(cx,cy);x.rotate(ang);x.globalAlpha=.88;x.strokeStyle=RED;x.fillStyle=RED;
+ x.lineWidth=6;x.beginPath();x.arc(0,0,R,0,7);x.stroke();x.lineWidth=2.5;x.beginPath();x.arc(0,0,R-14,0,7);x.stroke();x.beginPath();x.arc(0,0,R-56,0,7);x.stroke();
+ const arcText=(t,r,top)=>{x.font='700 16px "Lexend"';x.textAlign="center";x.textBaseline="middle";const chars=[...t],w=chars.map(ch=>x.measureText(ch).width+2.5),tot=w.reduce((p,q)=>p+q,0);
+  let a=top?-Math.PI/2-tot/2/r:Math.PI/2+tot/2/r;
+  chars.forEach((ch,i)=>{const d=w[i]/r;a+=top?d/2:-d/2;x.save();x.translate(r*Math.cos(a),r*Math.sin(a));x.rotate(top?a+Math.PI/2:a-Math.PI/2);x.fillText(ch,0,0);x.restore();a+=top?d/2:-d/2})};
+ arcText("iREX 2026 · MSU",R-35,true);arcText("MEDIA SCIENCE & GRAPHIC",R-35,false);
+ x.textAlign="center";x.textBaseline="middle";x.font='700 54px "Lexend"';x.fillText("MSG",0,-10);x.font='700 21px "Lexend"';x.fillText("EXCLUSIVE",0,28);
+ [-1,1].forEach(sd=>{x.beginPath();x.arc(sd*(R-38),0,4,0,7);x.fill()});
+ // worn ink texture
+ x.globalCompositeOperation="destination-out";x.globalAlpha=1;for(let i=0;i<140;i++){const rr2=Math.random()*R,th=Math.random()*7;x.beginPath();x.arc(Math.cos(th)*rr2,Math.sin(th)*rr2,Math.random()*1.6+.3,0,7);x.fill()}
+ x.restore()}
+const SOUV_FRAMES=6; /* average students per lecturer (165 roles / 30 lecturers = 5.5) */
 async function drawSouvenir(){
- try{await Promise.all(['400 40px "Lexend Zetta"','300 40px "Lexend Zetta"','500 20px "DM Mono"','400 20px "DM Mono"','500 24px "Lexend"','400 24px "Lexend"'].map(f=>document.fonts.load(f)))}catch(x){}
- const shots=await souvShots(),st=souvStats();
- const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
- const INK="#1a1a1a",PAPER="#e9e8e4",MINT="#98f59b",MUTE="#6b6b66";
- x.fillStyle=PAPER;x.fillRect(0,0,W,H);
- // header
- x.fillStyle=INK;x.font='500 20px "DM Mono"';x.textBaseline="alphabetic";x.fillText("MSG BOOTH FINDER  ·  CONTACT SHEET",64,84);
- x.textAlign="right";x.fillText("16 TO 18 DEC 2026",W-64,84);x.textAlign="left";
- x.font='400 92px "Lexend Zetta"';x.fillText("iREX 2026",60,186);
- x.font='500 30px "Lexend"';x.fillStyle=INK;let nm=ME;x.fillText(nm,64,240);
- x.font='400 22px "Lexend"';x.fillStyle=MUTE;x.fillText("Thank you for evaluating at iREX 2026, Chancellor Hall.",64,276);
+ try{await Promise.all(['500 40px "Lexend"','700 40px "Lexend"','400 24px "Lexend"','500 20px "DM Mono"','400 20px "DM Mono"'].map(f=>document.fonts.load(f)))}catch(x){}
+ const [shots,bg]=await Promise.all([souvShots(),loadImg(window.SOUV_BG||"souvenir-bg.jpg")]),st=souvStats();
+ const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const INK="#1a1a1a",NAVY="#22356b",GREEN="#003f20",MINT="#98f59b",MUTE="#5d6470";
+ if(bg)x.drawImage(bg,0,0,W,H);else{x.fillStyle="#f4f6f8";x.fillRect(0,0,W,H)}
+ // title block
+ x.textBaseline="alphabetic";x.fillStyle=GREEN;x.font='500 22px "DM Mono"';x.fillText("MY iREX 2026 CONTACT SHEET",64,232);
+ x.fillStyle=NAVY;x.font='700 58px "Lexend"';let nm=String(ME||"");let fs=58;while(x.measureText(nm).width>1110&&fs>34){fs-=2;x.font=`700 ${fs}px "Lexend"`}x.fillText(nm,62,300);
+ x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText("Supervisor and evaluator · Dept. of Media Science & Graphic",64,344);
  // film sheet
- const SX=48,SY=316,SW=W-96,rows=4,cols=4,rowH=210,gap=10,SH=rows*rowH+(rows-1)*gap;
+ const n=Math.min(20,Math.max(SOUV_FRAMES,shots.length)),cols=n<=4?2:n<=9?3:4,rows=Math.ceil(n/cols);
+ const SX=56,SY=388,SW=W-112,AH=650,gap=12,rowH=(AH-(rows-1)*gap)/rows;
  for(let r=0;r<rows;r++){const y=SY+r*(rowH+gap);x.fillStyle=INK;x.fillRect(SX,y,SW,rowH);
-  // sprocket holes
-  x.fillStyle="#3a3a38";for(let h=0;h<30;h++){const hx=SX+14+h*((SW-28)/30);rr(x,hx,y+8,16,11,3);x.fill();rr(x,hx,y+rowH-19,16,11,3);x.fill()}
-  for(let col=0;col<cols;col++){const i=r*cols+col,fw=(SW-40-(cols-1)*14)/cols,fx=SX+20+col*(fw+14),fy=y+30,fh=rowH-74;
-   const s=shots[i];x.save();rr(x,fx,fy,fw,fh,4);x.clip();
-   if(s&&s.img){const im=s.img,sc=Math.max(fw/im.width,fh/im.height),iw=im.width*sc,ih=im.height*sc;x.drawImage(im,fx+(fw-iw)/2,fy+(fh-ih)/2,iw,ih)}
-   else{x.fillStyle="#2b2b29";x.fillRect(fx,fy,fw,fh);x.fillStyle="#4a4a46";x.font='400 18px "DM Mono"';x.textAlign="center";x.fillText(s?"PHOTO":"",fx+fw/2,fy+fh/2+6);x.textAlign="left"}
+  const hs=Math.max(18,Math.round(SW/40));x.fillStyle="#3a3a38";for(let h=0;h<hs;h++){const hx=SX+16+h*((SW-32)/hs);rr(x,hx,y+9,17,12,3);x.fill();rr(x,hx,y+rowH-21,17,12,3);x.fill()}
+  for(let col=0;col<cols;col++){const i=r*cols+col;if(i>=n)break;const fw=(SW-44-(cols-1)*16)/cols,fx=SX+22+col*(fw+16),fy=y+32,fh=rowH-80;
+   const sh=shots[i];x.save();rr(x,fx,fy,fw,fh,4);x.clip();
+   if(sh&&sh.img){const im=sh.img,sc=Math.max(fw/im.width,fh/im.height),iw=im.width*sc,ih=im.height*sc;x.drawImage(im,fx+(fw-iw)/2,fy+(fh-ih)/2,iw,ih)}
+   else{x.fillStyle="#2b2b29";x.fillRect(fx,fy,fw,fh)}
    x.restore();
-   x.font='500 17px "DM Mono"';x.fillStyle=s?MINT:"#5c5c58";x.fillText(String(i+1).padStart(2,"0")+(s?"  "+(s.b||"").replace(/^PNJ-MSG-/,"PNJ-M")+(s.r==="sv"?"  SV":"  EV"):""),fx+2,y+rowH-28)}}
- // footer
- const FY=SY+SH+58;x.fillStyle=INK;x.font='500 30px "Lexend"';
- x.fillText(`${st.sv} supervised  ·  ${st.ev} evaluated  ·  ${shots.length} shot${shots.length===1?"":"s"}`,64,FY);
- rr(x,64,FY+26,212,44,22);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font='500 20px "DM Mono"';x.fillText("ALL CHECKS DONE",86,FY+55);
- x.fillStyle=MUTE;x.font='400 18px "DM Mono"';x.textAlign="right";x.fillText("Dept. of Media Science & Graphic · MSU",W-64,FY+55);x.textAlign="left";
+   x.font='500 19px "DM Mono"';x.fillStyle=sh?MINT:"#5c5c58";x.fillText(String(i+1).padStart(2,"0")+(sh?"  "+(sh.b||"").replace(/^PNJ-MSG-/,"PNJ-M")+(sh.r==="sv"?"  SV":"  EV"):""),fx+2,y+rowH-30)}}
+ // stats block (left side, clear of the poster artwork)
+ const FY=SY+AH+78;
+ x.fillStyle=NAVY;x.font='700 40px "Lexend"';x.fillText(`${st.sv} supervised · ${st.ev} evaluated`,64,FY);
+ x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText(`${shots.length} shot${shots.length===1?"":"s"} at the booths`,64,FY+44);
+ rr(x,64,FY+78,268,54,27);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font='500 22px "DM Mono"';x.fillText("ALL CHECKS DONE",92,FY+113);
+ x.fillStyle=GREEN;x.font='500 26px "Lexend"';x.fillText("Thank you for evaluating",64,FY+200);x.fillText("at iREX 2026, Chancellor Hall.",64,FY+236);
+ {const L=document.createElement("canvas");L.width=W;L.height=H;drawStamp(L.getContext("2d"),1030,FY-36,150,-0.21);x.drawImage(L,0,0)}
  return c}
 let souvBlob=null;
 function souvOverlay(){let o=document.getElementById("souvOv");if(o)return o;o=document.createElement("div");o.id="souvOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Your iREX souvenir");
