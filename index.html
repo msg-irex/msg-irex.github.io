@@ -582,6 +582,14 @@ function jumpToMap(el){if(!isPhone())return;backY=scrollY;backEl=el?el.closest("
 backList.addEventListener("click",()=>{hideBack();if(backY!=null)scrollTo({top:backY,behavior:"smooth"});if(backEl&&backEl.isConnected){backEl.classList.remove("flash");void backEl.offsetWidth;backEl.classList.add("flash")}});
 rList.addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(b)jumpToMap(b)});
 sList.addEventListener("click",e=>{const b=e.target.closest(".res");if(b)jumpToMap(b)});
+
+/* Remember place when the lecturer leaves for the FYP System */
+function saveSpot(){try{sessionStorage.setItem("irexspot",JSON.stringify({t:Date.now(),y:scrollY,sel:sel||null,by:backList.hidden?null:backY}))}catch(x){}}
+addEventListener("pagehide",saveSpot);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveSpot()});
+document.querySelectorAll('a[href^="https://fyp.msu.edu.my"]').forEach(a=>a.addEventListener("click",saveSpot));
+(function(){let sp=null;try{sp=JSON.parse(sessionStorage.getItem("irexspot")||"null")}catch(x){}if(!sp||Date.now()-sp.t>6*3600e3)return;let n=0;const iv=setInterval(()=>{n++;if(n>40){clearInterval(iv);return}if(!Object.keys(byB||{}).length||!who.hidden)return;clearInterval(iv);
+ setTimeout(()=>{try{if(sp.sel&&byB[sp.sel]&&pos[sp.sel]){if(!route.length)found=new Set([sp.sel]);showDetail(sp.sel);focus([sp.sel],true)}}catch(x){}
+ scrollTo(0,sp.y);if(sp.by!=null&&isPhone()){backY=sp.by;document.getElementById("backTxt").textContent=ME?"My students":"Back to list";backList.hidden=false;backArmed=Date.now()+1500;updDock()}},400)},300)})();
 document.getElementById("dMore").addEventListener("click",()=>{galN+=12;renderDash()});
 function renderProgress(){renderDash();const nd=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length;
  document.getElementById("pHead").textContent=`Evaluators ${nd} of ${S.length} · Supervisors ${ns} of ${S.length}`;
