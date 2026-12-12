@@ -68,6 +68,13 @@ button,input,select{font:inherit;color:inherit}
 .fypfab:active{animation:none}
 @media(min-width:900px){.fypfab{display:none!important}}
 @media(max-width:899px){body.hasfab .credit{padding-bottom:84px}}
+.dock{position:fixed;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:8px;align-items:center;pointer-events:none}
+.dock>*{pointer-events:auto}
+.dock .fypfab{position:static}
+.dock .backbar{width:auto;margin:0;min-height:44px;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:nowrap}
+.fypfab .fs{display:none}
+.dock.both .fypfab .fl{display:none}.dock.both .fypfab .fs{display:inline}
+@media(min-width:900px){.dock{display:none}}
 /* Tidy */
 .sub span{white-space:nowrap!important}
 .lbar .cd{margin-left:auto!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;border:1px solid var(--ink)!important;border-radius:2px!important;padding:3px 8px!important;white-space:nowrap!important}
@@ -293,7 +300,6 @@ ul.ztip{margin:0;padding-left:1.2em;display:grid;gap:2px}
 .note{font-size:13px;color:var(--mute);margin:0}
 </style>
   <section class="mapbox" aria-label="Floor plan" id="mapbox">
-    <button type="button" class="backbar" id="backList" hidden><span aria-hidden="true">&uarr;</span> <span id="backTxt">Back to my students</span></button>
     <div class="mapbar">
       <div class="seg" role="group" aria-label="Floor"><button type="button" id="f3" aria-pressed="true">Level 3</button><button type="button" id="f4" aria-pressed="false">Level 4</button></div>
       <button type="button" class="btn" id="bigBtn">Enlarge map</button>
@@ -306,7 +312,7 @@ ul.ztip{margin:0;padding-left:1.2em;display:grid;gap:2px}
     
   </section>
 </main>
-<a class="fypfab" id="fypFab" href="https://fyp.msu.edu.my" target="_blank" rel="noopener" hidden aria-label="Evaluate in MSU FYP System">Evaluate in FYP System <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+<div class="dock" id="dock"><button type="button" class="backbar" id="backList" hidden><span aria-hidden="true">&uarr;</span> <span id="backTxt">My students</span></button><a class="fypfab" id="fypFab" href="https://fyp.msu.edu.my" target="_blank" rel="noopener" hidden aria-label="Evaluate in MSU FYP System"><span class="fl">Evaluate in FYP System</span><span class="fs">Evaluate</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
 <footer class="credit">&copy; Designed &amp; Developed by Aaris Amirza &bull; Dept. of Media Science &amp; Graphic</footer>
 <style>.credit{text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--mute);padding:8px 16px 28px;border-top:1px solid var(--line);margin:0 max(4vw,16px)}</style>
 
@@ -564,13 +570,16 @@ document.getElementById("dLect").addEventListener("toggle",e=>{const d=e.target;
 
 
 const fypFab=document.getElementById("fypFab");
-let fypCardSeen=false;function updFab(){const on=!!ME&&isL();fypFab.hidden=!on||fypCardSeen;document.body.classList.toggle("hasfab",on)}
+let fypCardSeen=false;function updFab(){const on=!!ME&&isL();fypFab.hidden=!on||fypCardSeen;if(typeof updDock==="function")updDock();document.body.classList.toggle("hasfab",on)}
 try{new IntersectionObserver(es=>{fypCardSeen=es.some(e=>e.isIntersecting);updFab()}).observe(document.querySelector(".fyplink"))}catch(x){}
 {const _ar=applyRole;applyRole=function(){const r=_ar.apply(this,arguments);try{updFab()}catch(x){}return r}}
 const isPhone=()=>matchMedia("(max-width:899px)").matches;let backY=null,backEl=null;
-const backList=document.getElementById("backList"),mapboxEl=document.getElementById("mapbox");
-function jumpToMap(el){if(!isPhone())return;backY=scrollY;backEl=el?el.closest("li"):null;document.getElementById("backTxt").textContent=ME?"Back to my students":"Back to the list";backList.hidden=false;requestAnimationFrame(()=>mapboxEl.scrollIntoView({behavior:"smooth",block:"start"}))}
-backList.addEventListener("click",()=>{backList.hidden=true;if(backY!=null)scrollTo({top:backY,behavior:"smooth"});if(backEl&&backEl.isConnected){backEl.classList.remove("flash");void backEl.offsetWidth;backEl.classList.add("flash")}});
+const backList=document.getElementById("backList"),mapboxEl=document.getElementById("mapbox"),dock=document.getElementById("dock");
+function updDock(){dock.classList.toggle("both",!backList.hidden&&!fypFab.hidden)}
+function hideBack(){backList.hidden=true;updDock()}
+let backArmed=0;addEventListener("scroll",()=>{if(!backList.hidden&&backY!=null&&Date.now()>backArmed&&scrollY<=backY+60)hideBack()},{passive:true});
+function jumpToMap(el){if(!isPhone())return;backY=scrollY;backEl=el?el.closest("li"):null;document.getElementById("backTxt").textContent=ME?"My students":"Back to list";backList.hidden=false;backArmed=Date.now()+1500;updDock();requestAnimationFrame(()=>mapboxEl.scrollIntoView({behavior:"smooth",block:"start"}))}
+backList.addEventListener("click",()=>{hideBack();if(backY!=null)scrollTo({top:backY,behavior:"smooth"});if(backEl&&backEl.isConnected){backEl.classList.remove("flash");void backEl.offsetWidth;backEl.classList.add("flash")}});
 rList.addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(b)jumpToMap(b)});
 sList.addEventListener("click",e=>{const b=e.target.closest(".res");if(b)jumpToMap(b)});
 document.getElementById("dMore").addEventListener("click",()=>{galN+=12;renderDash()});
