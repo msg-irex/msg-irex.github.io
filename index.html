@@ -43,6 +43,11 @@ button,input,select{font:inherit;color:inherit}
 .whocard h2{font-size:26px!important}
 .rolebtn b{font-family:var(--wide);font-weight:400;font-size:1.1rem!important;letter-spacing:.03em;text-transform:uppercase}
 .field[hidden]{display:none}
+.backbar{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:0 0 10px;padding:10px 14px;border:1px solid var(--ink);border-radius:4px;background:var(--sign);color:var(--ink);font:inherit;font-weight:500;font-size:15px;cursor:pointer;text-align:left}
+.backbar[hidden]{display:none}
+.flash{animation:flash 1.6s ease-out}@keyframes flash{0%,30%{box-shadow:0 0 0 3px var(--sign)}100%{box-shadow:0 0 0 0 transparent}}
+@media(min-width:900px){.backbar{display:none!important}}
+
 /* Tidy */
 .sub span{white-space:nowrap!important}
 .lbar .cd{margin-left:auto!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;border:1px solid var(--ink)!important;border-radius:2px!important;padding:3px 8px!important;white-space:nowrap!important}
@@ -266,7 +271,8 @@ ul.ztip{margin:0;padding-left:1.2em;display:grid;gap:2px}
 .empty{color:var(--mute);margin:0}
 .note{font-size:13px;color:var(--mute);margin:0}
 </style>
-  <section class="mapbox" aria-label="Floor plan">
+  <section class="mapbox" aria-label="Floor plan" id="mapbox">
+    <button type="button" class="backbar" id="backList" hidden><span aria-hidden="true">&uarr;</span> <span id="backTxt">Back to my students</span></button>
     <div class="mapbar">
       <div class="seg" role="group" aria-label="Floor"><button type="button" id="f3" aria-pressed="true">Level 3</button><button type="button" id="f4" aria-pressed="false">Level 4</button></div>
       <button type="button" class="btn" id="bigBtn">Enlarge map</button>
@@ -533,6 +539,13 @@ async function loadThumbs(ids){ids=ids.filter(id=>id&&!(id in THUMB));if(!ids.le
  document.querySelectorAll("#dGal img[data-id]").forEach(im=>{const t=THUMB[im.dataset.id];if(t&&!im.getAttribute("src"))im.src=t})}
 document.getElementById("dLect").addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-l]"))return;if(d.open)openD.add(d.dataset.l);else openD.delete(d.dataset.l)},true);
 ["fLect","fProg"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{galN=12;renderDash()}));
+
+const isPhone=()=>matchMedia("(max-width:899px)").matches;let backY=null,backEl=null;
+const backList=document.getElementById("backList"),mapboxEl=document.getElementById("mapbox");
+function jumpToMap(el){if(!isPhone())return;backY=scrollY;backEl=el?el.closest("li"):null;document.getElementById("backTxt").textContent=ME?"Back to my students":"Back to the list";backList.hidden=false;requestAnimationFrame(()=>mapboxEl.scrollIntoView({behavior:"smooth",block:"start"}))}
+backList.addEventListener("click",()=>{backList.hidden=true;if(backY!=null)scrollTo({top:backY,behavior:"smooth"});if(backEl&&backEl.isConnected){backEl.classList.remove("flash");void backEl.offsetWidth;backEl.classList.add("flash")}});
+rList.addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(b)jumpToMap(b)});
+sList.addEventListener("click",e=>{const b=e.target.closest(".res");if(b)jumpToMap(b)});
 document.getElementById("dMore").addEventListener("click",()=>{galN+=12;renderDash()});
 function renderProgress(){renderDash();const nd=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length;
  document.getElementById("pHead").textContent=`Evaluators ${nd} of ${S.length} · Supervisors ${ns} of ${S.length}`;
