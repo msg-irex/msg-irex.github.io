@@ -75,6 +75,23 @@ button,input,select{font:inherit;color:inherit}
 .fypfab .fs{display:none}
 .dock.both .fypfab .fl{display:none}.dock.both .fypfab .fs{display:inline}
 @media(min-width:900px){.dock{display:none}}
+.souvbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:6px 0 10px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--sign);font:inherit;font-weight:500;font-size:15px;cursor:pointer}
+.souvbtn[hidden]{display:none}
+.souvov{position:fixed;inset:0;z-index:80;background:rgba(20,20,20,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;place-items:center;padding:16px;overflow:auto}
+.souvov[hidden]{display:none}
+.souvbox{position:relative;width:min(520px,100%);background:var(--card);border:1px solid var(--ink);border-radius:6px;padding:20px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.souvk{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.souvbox h2{margin:4px 0 4px;font-family:var(--wide);font-weight:400;font-size:clamp(18px,5vw,24px);letter-spacing:.02em}
+.souvp{margin:0 0 12px;color:var(--mute);font-size:14px}
+.souvimg{display:grid;place-items:center;min-height:260px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.souvimg img{display:block;width:100%;height:auto}
+.souvimg span{font-family:var(--mono);font-size:13px;color:var(--mute);padding:20px;text-align:center}
+.souvbtns{display:flex;gap:8px;margin-top:12px}.souvbtns .btn{flex:1;min-height:46px}
+.souvmain{background:var(--sign)!important;border-color:var(--ink)!important;color:var(--ink)!important;font-weight:500}
+.souvmsg{margin:8px 0 0;font-size:13px;color:var(--mute)}.souvmsg:empty{display:none}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:1px;animation:fall 2.4s ease-in forwards;opacity:.95}
+@keyframes fall{to{transform:translateY(760px) rotate(540deg);opacity:0}}
 /* Tidy */
 .sub span{white-space:nowrap!important}
 .lbar .cd{margin-left:auto!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;border:1px solid var(--ink)!important;border-radius:2px!important;padding:3px 8px!important;white-space:nowrap!important}
@@ -199,6 +216,7 @@ button,input,select{font:inherit;color:inherit}
       <a class="fyplink" href="https://fyp.msu.edu.my" target="_blank" rel="noopener"><span><b>Open MSU FYP System</b><small>fyp.msu.edu.my</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       <p class="hint" id="copyMsg" aria-live="polite"></p>
       <p class="big" id="rProg"></p>
+      <button type="button" class="souvbtn" id="souvBtn" hidden><span aria-hidden="true">&#127902;</span> View my iREX souvenir</button>
       <ul class="list" id="rList"></ul>
       <p class="hint">Your students are grouped by role. Tick each box once you have finished evaluating.</p>
     </div>
@@ -487,14 +505,14 @@ function photoHTML(b,r){if(!KEY||!ME)return "";const k=b+"_"+r,m=MYPH[k],bz=phBu
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(bl=>bl?ok(bl):no(new Error("Could not read the photo")),"image/jpeg",.8)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Could not read the photo"))};im.src=u})}
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
 async function uploadPhoto(b,r,file){const k=b+"_"+r;phBusy[k]="Uploading…";renderRoute(true);
- try{const data=await b64(await shrink(file)),res=await post({action:"photo",b,r,data});MYPH[k]=res.at||Date.now();delete phBusy[k]}
+ try{const sb=await shrink(file);try{await keepLocalShot(k,sb)}catch(x){}const data=await b64(sb),res=await post({action:"photo",b,r,data});MYPH[k]=res.at||Date.now();delete phBusy[k]}
  catch(x){phBusy[k]="Upload failed: "+((x&&x.message)||"please try again");setTimeout(()=>{delete phBusy[k];renderRoute(true)},6000)}
  renderRoute(true)}
 rList.addEventListener("change",e=>{const f=e.target.closest("input[data-pb]");if(!f||!f.files||!f.files[0])return;e.stopImmediatePropagation();uploadPhoto(f.dataset.pb,f.dataset.pr,f.files[0]);f.value=""},true);
 function renderRoute(keep){const e=evSel.value;if(!keep)sel=null;try{localStorage.setItem("irexev",e)}catch(x){}
  if(!e){route=[];found=new Set();rList.innerHTML="";rProg.textContent="";if(!keep){draw();zoomTo(VB[floor])}return}
  route=plan(e);found=new Set(route);const tasks=route.flatMap(b=>roles(b,e).map(r=>[b,r])),nd=tasks.filter(([b,r])=>isDone(b,r)).length;
- rProg.textContent=`${nd} of ${tasks.length} checks done`;
+ rProg.textContent=`${nd} of ${tasks.length} checks done`;document.getElementById("souvBtn").hidden=!(ME&&tasks.length&&nd===tasks.length);
  const stop=(b,r)=>{const s=byB[b],i=route.indexOf(b),dn=isDone(b,r);return `<li class="stop${dn?" done":""}"><span class="n">${i+1}</span><button type="button" data-b="${b}"><b>${esc(bl(b))} · ${esc(s.n)}</b><small>${esc(s.p)} · Level ${pos[b].f}${r==="sv"?` · Evaluator ${esc(s.ev)}`:` · SV ${esc(s.sv)}`}</small><span class="pills">${pillsHTML(b)}</span></button><label><input type="checkbox" data-b="${b}" data-r="${r}"${dn?" checked":""}>${r==="ev"?"Evaluated":"SV checked"}</label>${photoHTML(b,r)}${dn?`<a class="fypnext" href="https://fyp.msu.edu.my" target="_blank" rel="noopener">Enter marks in FYP System <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`:""}</li>`};
  const svB=route.filter(b=>byB[b].sv===e),evB=route.filter(b=>byB[b].ev===e);
  const grp=(k,col,label,list,r,empty)=>{const head=`<i class="gsw" style="background:${col}"></i>${label} (${list.length})`,items=list.map(b=>stop(b,r)).join("");
@@ -530,9 +548,9 @@ document.getElementById("whoSkip").addEventListener("click",()=>{who.hidden=true
 const _qk=new URLSearchParams(location.search).get("k");let pendingHash=window.__K?"k="+window.__K:(_qk?"k="+_qk:location.hash.slice(1));
 function fromHash(){const hs=pendingHash;if(hs.startsWith("k=")){pendingHash="";const pin=hs.slice(2).replace(/\D/g,"");try{history.replaceState(null,"",location.pathname)}catch(x){}load(pin).then(d=>{if(d&&d.me)login(pin,d);else{openWho(true);document.getElementById("whoErr").textContent="This link is not recognised. Choose your name and enter your code."}});return true}if(!hs.startsWith("l-"))return false;const n=evs.find(x=>"l-"+slug(x)===hs);if(!n)return false;pendingHash="";choose(n);return true}
 addEventListener("hashchange",()=>{pendingHash=location.hash.slice(1);fromHash()});
-rList.addEventListener("change",async e=>{const c=e.target.closest("input[data-b]");if(!c)return;const b=c.dataset.b,r=c.dataset.r,M=r==="sv"?SVC:EV,on=c.checked,prev=M[b];
+rList.addEventListener("change",async e=>{const c=e.target.closest("input[data-b]");if(!c)return;const b=c.dataset.b,r=c.dataset.r,M=r==="sv"?SVC:EV,on=c.checked,prev=M[b],wasAll=allDoneNow();
  if(on)M[b]={by:ME,at:Date.now()};else delete M[b];refresh();
- try{const res=await post({action:"tick",b,r,on});if(res.ticks){EV=res.ticks.ev||{};SVC=res.ticks.sv||{};refresh()}}
+ try{const res=await post({action:"tick",b,r,on});if(res.ticks){EV=res.ticks.ev||{};SVC=res.ticks.sv||{};refresh()}if(on&&!wasAll&&allDoneNow())setTimeout(()=>openSouvenir(true),500)}
  catch(x){if(prev)M[b]=prev;else delete M[b];refresh();setSync("Could not save the tick: "+((x&&x.message)||"please try again")+".")}});
 rList.addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(b){showDetail(b.dataset.b);focus([b.dataset.b])}});
 
@@ -598,6 +616,63 @@ document.addEventListener("click",e=>{if(e.target.closest('a[href^="https://fyp.
    go();setTimeout(go,500);setTimeout(go,1200);
    if(sp.by!=null&&isPhone()){backY=sp.by;document.getElementById("backTxt").textContent=ME?"My students":"Back to list";backList.hidden=false;backArmed=Date.now()+2500;updDock()}
    try{localStorage.removeItem("irexspot")}catch(x){}},600)},250)})();
+/* ---------- Lecturer souvenir: contact sheet of evaluation photos ---------- */
+function allDoneNow(){const e=evSel.value;if(!e||!ME)return false;const rt=plan(e);const tasks=rt.flatMap(b=>roles(b,e).map(r=>[b,r]));return tasks.length>0&&tasks.every(([b,r])=>isDone(b,r))}
+function souvStats(){const e=evSel.value,rt=plan(e);return{sv:rt.filter(b=>byB[b].sv===e).length,ev:rt.filter(b=>byB[b].ev===e).length}}
+function keepLocalShot(k,blob){return new Promise(ok=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const S=640,s=Math.min(1,S/Math.min(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);try{localStorage.setItem("irexph_"+ME+"_"+k,c.toDataURL("image/jpeg",.78))}catch(x){}ok()};im.onerror=()=>{URL.revokeObjectURL(u);ok()};im.src=u})}
+const loadImg=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+async function souvShots(){let shots=[];try{const r=await fetch(API+"?api=1&mythumbs=1&k="+KEY+"&t="+Date.now()).then(x=>x.json());if(r&&r.ok)shots=r.shots||[]}catch(x){}
+ const seen=new Set(shots.map(s=>s.b+"_"+s.r));Object.keys(MYPH||{}).forEach(k=>{if(!seen.has(k)){const [b,r]=k.split("_");shots.push({b,r,at:MYPH[k],src:""})}});
+ shots.sort((a,b)=>a.at-b.at);shots=shots.slice(-16);
+ for(const s of shots){let loc=null;try{loc=localStorage.getItem("irexph_"+ME+"_"+s.b+"_"+s.r)}catch(x){}s.img=await loadImg(loc||s.src)}
+ return shots}
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+async function drawSouvenir(){
+ try{await Promise.all(['400 40px "Lexend Zetta"','300 40px "Lexend Zetta"','500 20px "DM Mono"','400 20px "DM Mono"','500 24px "Lexend"','400 24px "Lexend"'].map(f=>document.fonts.load(f)))}catch(x){}
+ const shots=await souvShots(),st=souvStats();
+ const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const INK="#1a1a1a",PAPER="#e9e8e4",MINT="#98f59b",MUTE="#6b6b66";
+ x.fillStyle=PAPER;x.fillRect(0,0,W,H);
+ // header
+ x.fillStyle=INK;x.font='500 20px "DM Mono"';x.textBaseline="alphabetic";x.fillText("MSG BOOTH FINDER  ·  CONTACT SHEET",64,84);
+ x.textAlign="right";x.fillText("16 TO 18 DEC 2026",W-64,84);x.textAlign="left";
+ x.font='400 92px "Lexend Zetta"';x.fillText("iREX 2026",60,186);
+ x.font='500 30px "Lexend"';x.fillStyle=INK;let nm=ME;x.fillText(nm,64,240);
+ x.font='400 22px "Lexend"';x.fillStyle=MUTE;x.fillText("Thank you for evaluating at iREX 2026, Chancellor Hall.",64,276);
+ // film sheet
+ const SX=48,SY=316,SW=W-96,rows=4,cols=4,rowH=210,gap=10,SH=rows*rowH+(rows-1)*gap;
+ for(let r=0;r<rows;r++){const y=SY+r*(rowH+gap);x.fillStyle=INK;x.fillRect(SX,y,SW,rowH);
+  // sprocket holes
+  x.fillStyle="#3a3a38";for(let h=0;h<30;h++){const hx=SX+14+h*((SW-28)/30);rr(x,hx,y+8,16,11,3);x.fill();rr(x,hx,y+rowH-19,16,11,3);x.fill()}
+  for(let col=0;col<cols;col++){const i=r*cols+col,fw=(SW-40-(cols-1)*14)/cols,fx=SX+20+col*(fw+14),fy=y+30,fh=rowH-74;
+   const s=shots[i];x.save();rr(x,fx,fy,fw,fh,4);x.clip();
+   if(s&&s.img){const im=s.img,sc=Math.max(fw/im.width,fh/im.height),iw=im.width*sc,ih=im.height*sc;x.drawImage(im,fx+(fw-iw)/2,fy+(fh-ih)/2,iw,ih)}
+   else{x.fillStyle="#2b2b29";x.fillRect(fx,fy,fw,fh);x.fillStyle="#4a4a46";x.font='400 18px "DM Mono"';x.textAlign="center";x.fillText(s?"PHOTO":"",fx+fw/2,fy+fh/2+6);x.textAlign="left"}
+   x.restore();
+   x.font='500 17px "DM Mono"';x.fillStyle=s?MINT:"#5c5c58";x.fillText(String(i+1).padStart(2,"0")+(s?"  "+(s.b||"").replace(/^PNJ-MSG-/,"PNJ-M")+(s.r==="sv"?"  SV":"  EV"):""),fx+2,y+rowH-28)}}
+ // footer
+ const FY=SY+SH+58;x.fillStyle=INK;x.font='500 30px "Lexend"';
+ x.fillText(`${st.sv} supervised  ·  ${st.ev} evaluated  ·  ${shots.length} shot${shots.length===1?"":"s"}`,64,FY);
+ rr(x,64,FY+26,212,44,22);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font='500 20px "DM Mono"';x.fillText("ALL CHECKS DONE",86,FY+55);
+ x.fillStyle=MUTE;x.font='400 18px "DM Mono"';x.textAlign="right";x.fillText("Dept. of Media Science & Graphic · MSU",W-64,FY+55);x.textAlign="left";
+ return c}
+let souvBlob=null;
+function souvOverlay(){let o=document.getElementById("souvOv");if(o)return o;o=document.createElement("div");o.id="souvOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Your iREX souvenir");
+ o.innerHTML=`<div class="souvbox"><div class="confetti" aria-hidden="true"></div><p class="souvk">All done</p><h2>Here is your iREX souvenir</h2><p class="souvp">A contact sheet of the photos you took with your students.</p><div class="souvimg" id="souvImg"><span>Developing your contact sheet…</span></div><div class="souvbtns"><button type="button" class="btn souvmain" id="souvShare">Save or share</button><button type="button" class="btn" id="souvClose">Close</button></div><p class="souvmsg" id="souvMsg"></p></div>`;
+ document.body.appendChild(o);
+ o.querySelector("#souvClose").addEventListener("click",()=>{o.hidden=true;document.body.style.overflow=""});
+ o.querySelector("#souvShare").addEventListener("click",async()=>{const m=o.querySelector("#souvMsg");if(!souvBlob){m.textContent="Still developing. Please wait a moment.";return}
+  const fn="iREX2026-souvenir-"+String(ME).replace(/[^A-Za-z0-9]+/g,"-")+".png",f=new File([souvBlob],fn,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"My iREX 2026 souvenir"});return}}catch(x){if(x&&x.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(souvBlob);a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent="Saved. On iPhone, press and hold the image, then tap Save to Photos."});
+ return o}
+async function openSouvenir(celebrate){const o=souvOverlay(),box=o.querySelector("#souvImg"),cf=o.querySelector(".confetti");o.querySelector("#souvMsg").textContent="";
+ o.hidden=false;document.body.style.overflow="hidden";box.innerHTML="<span>Developing your contact sheet…</span>";souvBlob=null;
+ cf.innerHTML="";if(celebrate){for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.animationDelay=(Math.random()*.9)+"s";s.style.background=i%3?"var(--sign)":"var(--ink)";cf.appendChild(s)}}
+ try{const c=await drawSouvenir();await new Promise(ok=>c.toBlob(b=>{souvBlob=b;ok()},"image/png"));const im=new Image();im.alt="Your iREX 2026 contact sheet";im.src=URL.createObjectURL(souvBlob);box.innerHTML="";box.appendChild(im)}
+ catch(x){box.innerHTML="<span>Sorry, the souvenir could not be made. Please try again.</span>"}}
+
+document.getElementById("souvBtn").addEventListener("click",()=>openSouvenir(false));
 document.getElementById("dMore").addEventListener("click",()=>{galN+=12;renderDash()});
 function renderProgress(){renderDash();const nd=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length;
  document.getElementById("pHead").textContent=`Evaluators ${nd} of ${S.length} · Supervisors ${ns} of ${S.length}`;
