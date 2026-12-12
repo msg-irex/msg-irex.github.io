@@ -48,6 +48,14 @@ button,input,select{font:inherit;color:inherit}
 .flash{animation:flash 1.6s ease-out}@keyframes flash{0%,30%{box-shadow:0 0 0 3px var(--sign)}100%{box-shadow:0 0 0 0 transparent}}
 @media(min-width:900px){.backbar{display:none!important}}
 
+
+/* Compact zoom controls */
+.zoom{right:10px!important;bottom:10px!important;border:1px solid var(--ink)!important;border-radius:4px!important;background:rgba(246,246,243,.92)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.14)!important}
+.zoom button{width:40px!important;height:40px!important;background:transparent!important}
+.zoom button+button{border-top:1px solid var(--line)!important}
+.zoom button:active{background:var(--sign)!important}
+.zoom svg{width:18px!important;height:18px!important}
+@media(min-width:900px){.zoom button{width:44px!important;height:44px!important}.zoom svg{width:20px!important;height:20px!important}}
 /* Tidy */
 .sub span{white-space:nowrap!important}
 .lbar .cd{margin-left:auto!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;border:1px solid var(--ink)!important;border-radius:2px!important;padding:3px 8px!important;white-space:nowrap!important}
@@ -279,7 +287,7 @@ ul.ztip{margin:0;padding-left:1.2em;display:grid;gap:2px}
       <span class="eyew"><button type="button" class="btn eye" id="eyeBtn" aria-label="Coordinator dashboard" title="Coordinator dashboard"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 20.6C7.2 19.2 4.4 16.6 2 13c3.5-6 8-9 13-9 2 0 3.9.5 5.6 1.4"/><path d="M24.3 8.7c1.3 1.2 2.5 2.6 3.7 4.3-3.5 6-8 9-13 9-.8 0-1.7-.1-2.5-.3"/><path d="M11.3 15.4A5 5 0 0 1 17.6 9"/><path d="M4 24 26 2"/></svg></button><span class="eyetip" id="eyeTip" role="status" hidden>Coordinator-Only</span></span>
     </div>
     <div class="legend"><span><i style="background:var(--sign);outline:1px solid #141414"></i>Found</span><span><i style="background:#3155d4"></i>BCM</span><span><i style="background:#d6336c"></i>BCVP</span><span><i style="background:#6f4bc9"></i>BGD</span><span><i style="background:#ef7b2b"></i>BGDA</span><span><i style="background:#e0b000"></i>BVM</span><span><i style="background:var(--msgt)"></i>Other MSG</span><span><i style="background:var(--pnj)"></i>PNJ-M</span><span><i style="background:var(--oth)"></i>Other booths</span><span><i style="background:#0a5cff;border-radius:50%;width:10px"></i>Toilets, stairs, lifts</span></div>
-    <div class="fig"><svg id="map" viewBox="40 110 775 945" role="img" aria-label="Chancellor Hall floor plan with booths"></svg><span class="flabel" id="flabel">Level 3</span><div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button><button type="button" id="zfit" aria-label="Fit the whole map in the box" title="Fit map"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button type="button" class="closebig" id="closeBig">Close map</button></div>
+    <div class="fig"><svg id="map" viewBox="40 110 775 945" role="img" aria-label="Chancellor Hall floor plan with booths"></svg><span class="flabel" id="flabel">Level 3</span><div class="zoom"><button type="button" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" id="zfit" aria-label="Fit the whole map in the box" title="Fit map"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button type="button" class="closebig" id="closeBig">Close map</button></div>
     <ul class="ztip"><li>Tap a booth or a student's name to see who is there and how to get there.</li><li>Pinch, or tap + and &minus;, to make the map bigger.</li><li>Drag to move around.</li><li>Tap "Enlarge map" to fill the whole screen.</li></ul>
     <div class="detail" id="detail" aria-live="polite"></div>
     
