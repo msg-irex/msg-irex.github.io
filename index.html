@@ -545,7 +545,7 @@ function lectStats(){return LECTS.map(L=>{const sv=S.filter(s=>s.sv===L),ev=S.fi
  const wait=[...sv.filter(s=>!SVC[s.b]).map(s=>[s,"SV check"]),...ev.filter(s=>!EV[s.b]).map(s=>[s,"evaluation"])];
  return {L,sv:sv.length,svd,ev:ev.length,evd,ph:ph.length,last,wait}}).filter(x=>x.sv+x.ev>0).sort((a,b)=>b.wait.length-a.wait.length||a.L.localeCompare(b.L))}
 function nudge(x){const code=(CODES||[]).find(c=>c[0]===x.L);const lines=x.wait.map(([s,r])=>`${bl(s.b)} ${s.n} (${r})`).join("\n");
- const msg=`Salam ${x.L}\n\nJust a reminder for iREX. Still waiting:\n${lines}\n\nTick once done.`+(code?`\n\nYour link: ${BASE}?k=${code[1]}`:"");return "https://wa.me/?text="+encodeURIComponent(msg)}
+ const msg=`Salam ${x.L}\n\nJust a reminder for iREX. Still waiting:\n${lines}\n\nTick once done.`+(code?`\n\nYour link: ${BASE}?k=${code[1]}\nPlease open it in Safari or Chrome, not inside WhatsApp.`:"");return "https://wa.me/?text="+encodeURIComponent(msg)}
 function renderDash(){const box=document.getElementById("dash");box.hidden=!ADMIN;if(!ADMIN)return;
  const ne=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length,T=S.length;
  document.getElementById("dKpi").innerHTML=[["Evaluated",ne,T],["SV checked",ns,T],["Photos",PHOTOS.length,0]].map(([l,v,t])=>`<div class="kpi"><b>${v}${t?`<small> of ${t}</small>`:""}</b><span>${l}</span>${t?`<i style="width:${T?v/t*100:0}%"></i>`:""}</div>`).join("");
