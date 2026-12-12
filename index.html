@@ -60,6 +60,11 @@ button,input,select{font:inherit;color:inherit}
 .fyplink{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;padding:10px 14px;min-height:48px;border:1px solid var(--ink);border-radius:4px;background:var(--sign);color:var(--ink);text-decoration:none}
 .fyplink b{display:block;font-weight:500;font-size:15px}.fyplink small{display:block;font-family:var(--mono);font-size:12px;color:var(--ink);opacity:.75}
 .fyplink:active{filter:brightness(.95)}
+.fypnext{grid-column:2/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:6px 10px;border:1px solid var(--ink);border-radius:4px;background:var(--sign);color:var(--ink);font-size:13px;font-weight:500;text-decoration:none}
+.fypfab{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;min-height:44px;border:1px solid var(--ink);border-radius:999px;background:var(--sign);color:var(--ink);font-size:14px;font-weight:500;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.fypfab[hidden]{display:none}
+@media(min-width:900px){.fypfab{display:none!important}}
+@media(max-width:899px){body.hasfab .credit{padding-bottom:84px}}
 /* Tidy */
 .sub span{white-space:nowrap!important}
 .lbar .cd{margin-left:auto!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;border:1px solid var(--ink)!important;border-radius:2px!important;padding:3px 8px!important;white-space:nowrap!important}
@@ -298,6 +303,7 @@ ul.ztip{margin:0;padding-left:1.2em;display:grid;gap:2px}
     
   </section>
 </main>
+<a class="fypfab" id="fypFab" href="https://fyp.msu.edu.my" target="_blank" rel="noopener" hidden aria-label="Open MSU FYP System">FYP System <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
 <footer class="credit">&copy; Design &amp; Developed by Aaris Amirza</footer>
 <style>.credit{text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--mute);padding:8px 16px 28px;border-top:1px solid var(--line);margin:0 max(4vw,16px)}</style>
 
@@ -480,7 +486,7 @@ function renderRoute(keep){const e=evSel.value;if(!keep)sel=null;try{localStorag
  if(!e){route=[];found=new Set();rList.innerHTML="";rProg.textContent="";if(!keep){draw();zoomTo(VB[floor])}return}
  route=plan(e);found=new Set(route);const tasks=route.flatMap(b=>roles(b,e).map(r=>[b,r])),nd=tasks.filter(([b,r])=>isDone(b,r)).length;
  rProg.textContent=`${nd} of ${tasks.length} checks done`;
- const stop=(b,r)=>{const s=byB[b],i=route.indexOf(b),dn=isDone(b,r);return `<li class="stop${dn?" done":""}"><span class="n">${i+1}</span><button type="button" data-b="${b}"><b>${esc(bl(b))} · ${esc(s.n)}</b><small>${esc(s.p)} · Level ${pos[b].f}${r==="sv"?` · Evaluator ${esc(s.ev)}`:` · SV ${esc(s.sv)}`}</small><span class="pills">${pillsHTML(b)}</span></button><label><input type="checkbox" data-b="${b}" data-r="${r}"${dn?" checked":""}>${r==="ev"?"Evaluated":"SV checked"}</label>${photoHTML(b,r)}</li>`};
+ const stop=(b,r)=>{const s=byB[b],i=route.indexOf(b),dn=isDone(b,r);return `<li class="stop${dn?" done":""}"><span class="n">${i+1}</span><button type="button" data-b="${b}"><b>${esc(bl(b))} · ${esc(s.n)}</b><small>${esc(s.p)} · Level ${pos[b].f}${r==="sv"?` · Evaluator ${esc(s.ev)}`:` · SV ${esc(s.sv)}`}</small><span class="pills">${pillsHTML(b)}</span></button><label><input type="checkbox" data-b="${b}" data-r="${r}"${dn?" checked":""}>${r==="ev"?"Evaluated":"SV checked"}</label>${photoHTML(b,r)}${dn?`<a class="fypnext" href="https://fyp.msu.edu.my" target="_blank" rel="noopener">Enter marks in FYP System <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`:""}</li>`};
  const svB=route.filter(b=>byB[b].sv===e),evB=route.filter(b=>byB[b].ev===e);
  const grp=(k,col,label,list,r,empty)=>{const head=`<i class="gsw" style="background:${col}"></i>${label} (${list.length})`,items=list.map(b=>stop(b,r)).join("");
   if(!list.length)return `<li class="grp">${head}</li><li class="hint">${empty}</li>`;
@@ -553,6 +559,11 @@ async function loadThumbs(ids){ids=ids.filter(id=>id&&!(id in THUMB));if(!ids.le
 document.getElementById("dLect").addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-l]"))return;if(d.open)openD.add(d.dataset.l);else openD.delete(d.dataset.l)},true);
 ["fLect","fProg"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{galN=12;renderDash()}));
 
+
+const fypFab=document.getElementById("fypFab");
+let fypCardSeen=false;function updFab(){const on=!!ME&&isL();fypFab.hidden=!on||fypCardSeen;document.body.classList.toggle("hasfab",on)}
+try{new IntersectionObserver(es=>{fypCardSeen=es.some(e=>e.isIntersecting);updFab()}).observe(document.querySelector(".fyplink"))}catch(x){}
+{const _ar=applyRole;applyRole=function(){const r=_ar.apply(this,arguments);try{updFab()}catch(x){}return r}}
 const isPhone=()=>matchMedia("(max-width:899px)").matches;let backY=null,backEl=null;
 const backList=document.getElementById("backList"),mapboxEl=document.getElementById("mapbox");
 function jumpToMap(el){if(!isPhone())return;backY=scrollY;backEl=el?el.closest("li"):null;document.getElementById("backTxt").textContent=ME?"Back to my students":"Back to the list";backList.hidden=false;requestAnimationFrame(()=>mapboxEl.scrollIntoView({behavior:"smooth",block:"start"}))}
