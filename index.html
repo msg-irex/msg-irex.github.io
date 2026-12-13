@@ -659,8 +659,8 @@ function drawSeal(x,cx,cy,R,ang,o){const RED="#c8102e";x.save();x.translate(cx,c
  const star=(sx,sy,s)=>{x.beginPath();for(let i=0;i<10;i++){const r=i%2?s*.45:s,t=-Math.PI/2+i*Math.PI/5;x.lineTo(sx+r*Math.cos(t),sy+r*Math.sin(t))}x.closePath();x.fill()};
  star(-tr,0,9);star(tr,0,9);
  // sunburst inner seal
- const r1=R-70,r2=R-80,P=40;x.lineWidth=2;x.beginPath();for(let i=0;i<=P*2;i++){const t=i/(P*2)*Math.PI*2,r=i%2?r2:r1;i?x.lineTo(r*Math.cos(t),r*Math.sin(t)):x.moveTo(r*Math.cos(t),r*Math.sin(t))}x.closePath();x.stroke();
- x.beginPath();x.arc(0,0,r2-8,0,7);x.lineWidth=1.5;x.stroke();
+ const r1=R-70,r2=R-80,P=40,G=o.no?0.78:0,inGap=t=>G&&Math.abs(t-Math.PI/2)<G;x.lineWidth=2;x.beginPath();let pen=false;for(let i=0;i<=P*2;i++){const t=i/(P*2)*Math.PI*2,r=i%2?r2:r1;if(inGap(t)){pen=false;continue}pen?x.lineTo(r*Math.cos(t),r*Math.sin(t)):x.moveTo(r*Math.cos(t),r*Math.sin(t));pen=true}if(!G)x.closePath();x.stroke();
+ x.beginPath();G?x.arc(0,0,r2-8,Math.PI/2+G,Math.PI/2-G+Math.PI*2):x.arc(0,0,r2-8,0,7);x.lineWidth=1.5;x.stroke();
  // banner across the centre
  const bw=R*1.42,bh=58,bx=-bw/2,by=-bh/2-4,nt=16;
  x.save();x.globalCompositeOperation="destination-out";x.fillRect(bx-4,by-4,bw+8,bh+8);x.restore();
@@ -684,8 +684,8 @@ function drawSeal(x,cx,cy,R,ang,o){const RED="#c8102e";x.save();x.translate(cx,c
  // uneven pressure: two faded areas
  x.globalAlpha=1;[[R*.55,-R*.45,.42],[-R*.6,R*.5,.3]].forEach(([gx2,gy2,al])=>{const g=x.createRadialGradient(gx2,gy2,0,gx2,gy2,R*.95);g.addColorStop(0,`rgba(0,0,0,${al})`);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(-R-10,-R-10,2*R+20,2*R+20)});
  // serial number, printed after the grunge so it stays readable
- if(o.no){x.globalCompositeOperation="source-over";x.globalAlpha=.92;x.fillStyle=RED;x.textAlign="center";x.font='700 18px "DM Mono"';x.fillText(o.no,0,69);
-  x.globalCompositeOperation="destination-out";for(let i=0;i<70;i++){x.globalAlpha=.3+Math.random()*.5;const s2=Math.random()*1.4+.4;x.fillRect(-48+Math.random()*96,52+Math.random()*22,s2,s2)}}
+ if(o.no){x.globalCompositeOperation="source-over";x.globalAlpha=.92;x.fillStyle=RED;x.textAlign="center";x.textBaseline="middle";x.font='700 21px "DM Mono"';x.fillText(o.no,0,R-78);
+  x.globalCompositeOperation="destination-out";for(let i=0;i<70;i++){x.globalAlpha=.3+Math.random()*.5;const s2=Math.random()*1.4+.4;x.fillRect(-52+Math.random()*104,R-90+Math.random()*24,s2,s2)}}
  x.restore()}
 
 function wrapLines(x,t,maxW,maxL){const words=String(t||"").split(/\s+/),lines=[];let cur="";for(const w of words){const tr=cur?cur+" "+w:w;if(x.measureText(tr).width>maxW&&cur){lines.push(cur);cur=w}else cur=tr}if(cur)lines.push(cur);
