@@ -57,7 +57,7 @@ button,input,select{font:inherit;color:inherit}
 .zoom svg{width:18px!important;height:18px!important}
 @media(min-width:900px){.zoom button{width:44px!important;height:44px!important}.zoom svg{width:20px!important;height:20px!important}}
 .sync:empty{display:none}
-.fyplink{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;padding:10px 14px;min-height:48px;border:1px solid var(--ink);border-radius:4px;background:var(--sign);color:var(--ink);text-decoration:none}
+.fyplink{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px;padding:8px 14px;min-height:46px;border:1px solid var(--ink);border-radius:4px;background:var(--sign);color:var(--ink);text-decoration:none}
 .fyplink b{display:block;font-weight:500;font-size:15px}.fyplink small{display:block;font-family:var(--mono);font-size:12px;color:var(--ink);opacity:.75}
 .fyplink:active{filter:brightness(.95)}
 .fypnext{grid-column:2/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:6px 10px;border:1px solid var(--ink);border-radius:4px;background:var(--sign);color:var(--ink);font-size:13px;font-weight:500;text-decoration:none}
@@ -124,7 +124,7 @@ button,input,select{font:inherit;color:inherit}
 .pilot{background:var(--sign);color:var(--signink);font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;white-space:nowrap}
 </style>
 <header class="top">
-  <div><h1 aria-label="MSG Booth Finder">MSG B<span class="eo">o<i class="pu" aria-hidden="true"></i></span><span class="eo">o<i class="pu" aria-hidden="true"></i></span>th Finder</h1><p class="sub"><span>iREX 2026 · Chancellor Hall, Levels 3 and 4</span><span class="dot"> · </span><span>16 to 18 Dec 2026</span></p></div>
+  <div><h1 aria-label="MSG Booth Finder">MSG B<span class="eo">o<i class="pu" aria-hidden="true"></i></span><span class="eo">o<i class="pu" aria-hidden="true"></i></span>th Finder</h1><p class="sub"><span>iREX 2026 · Chancellor Hall</span><span class="dot"> · </span><span>16 to 18 Dec 2026</span></p></div>
   <div class="badges"><span class="pilot" id="countBadge">5 students placed</span><span class="upd" id="updatedAt"></span></div>
 </header>
 <button type="button" class="lbar" id="lbar" aria-label="Open the official launching programme"></button>
@@ -216,8 +216,8 @@ button,input,select{font:inherit;color:inherit}
       <label class="field" hidden>I am
         <select id="ev"></select></label>
       <p class="hint" id="meLine"></p>
-      <div class="rbtns"><button type="button" class="btn" id="copyLink">Copy my link</button><button type="button" class="btn" id="copyList">Copy my list</button></div>
-      <a class="fyplink" href="https://fyp.msu.edu.my" target="_blank" rel="noopener"><span><b>Open MSU FYP System</b><small>fyp.msu.edu.my</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      <a class="fyplink" href="https://fyp.msu.edu.my" target="_blank" rel="noopener"><span><b>Open MSU FYP System</b></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      <div class="rbtns"><button type="button" class="lnk" id="copyLink">Copy my link</button><span aria-hidden="true">·</span><button type="button" class="lnk" id="copyList">Copy my list</button></div>
       <p class="hint" id="copyMsg" aria-live="polite"></p>
       <p class="big" id="rProg"></p>
       <button type="button" class="souvbtn" id="souvBtn" hidden><span aria-hidden="true">&#127902;</span> View my iREX souvenir</button>
@@ -291,7 +291,7 @@ button,input,select{font:inherit;color:inherit}
 .eo{position:relative;display:inline-block}
 .pu{position:absolute;left:50%;top:52%;width:.2em;height:.2em;margin:-.1em 0 0 -.1em;border-radius:50%;background:currentColor;animation:look 6s ease-in-out infinite}
 @keyframes look{0%,12%{transform:translate(0,0)}18%,30%{transform:translate(-.13em,-.02em)}36%,46%{transform:translate(.13em,-.02em)}52%,60%{transform:translate(.1em,.1em)}66%,74%{transform:translate(-.1em,.1em)}80%,84%{transform:translate(0,-.12em)}88%,100%{transform:translate(0,0)}}
-#copyLink,#copyList{min-height:38px;padding:0 11px;font-size:14px}
+.rbtns{display:flex;align-items:center;gap:4px;margin:2px 0 6px}.rbtns span{color:var(--mute)}.lnk{min-height:40px;padding:0 10px 0 0;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lnk+span+.lnk{padding-left:10px}.lnk:active{color:var(--ink)}#copyMsg:empty{display:none}
 .detail:empty{display:none}
 ul.ztip{margin:0;padding-left:1.2em;display:grid;gap:2px}
 .codes{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;max-height:420px;overflow:auto}.codes li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 10px}.cn{flex:1;min-width:0;font-size:14px}.cc{font-family:var(--mono);font-size:20px;font-weight:500;letter-spacing:.08em}.ccopy{flex:none;border:1px solid var(--ink);background:var(--bg);border-radius:4px;padding:6px 8px;font-size:12px;font-weight:600;cursor:pointer}
