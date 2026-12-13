@@ -854,7 +854,7 @@ document.getElementById("detail").addEventListener("click",e=>{const b=e.target.
 const teeOpen=()=>Date.now()<Date.UTC(2026,11,18,15,59,59); /* until the end of 18 Dec 2026, Malaysia time */
 const teeMem={};
 function teeLocal(b){if(teeMem[b])return teeMem[b];try{return localStorage.getItem("irextee:"+b)||""}catch(x){return ""}}
-function teeBtn(c){if(isVis()||!teeOpen())return "";return `<button type="button" class="souvbtn teebtn" data-tee="${esc(c)}"><span aria-hidden="true">&#128085;</span> ${teeLocal(c)?"T-shirt photo sent. Replace it":"Upload my T-shirt photo"}</button>`}
+function teeBtn(c){if(isVis()||!teeOpen())return "";return `<button type="button" class="souvbtn teebtn" data-tee="${esc(c)}"><span aria-hidden="true">&#128085;</span> ${teeLocal(c)?"T-shirt photo sent. Replace it":"iREX T-shirt collected!"}</button>`}
 function teeChk(c){const t=TEE[c];return `<label class="teechk"><input type="checkbox" data-teechk="${esc(c)}"${t?" checked":""}><span><b>T-shirt collected</b>${t?`<small>${t.by==="Coordinator"?"Ticked by you":"Photo sent"} &middot; ${esc(fmt(t.at))}${t.url?` &middot; <a href="${esc(t.url)}" target="_blank" rel="noopener">View photo</a>`:""}</small>`:""}</span></label>`}
 let teeB=null,teeData="";
 function teeOverlay(){let o=document.getElementById("teeOv");if(o)return o;o=document.createElement("div");o.id="teeOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","T-shirt photo");
