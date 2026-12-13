@@ -203,6 +203,7 @@ button,input,select{font:inherit;color:inherit}
       <button type="button" role="tab" id="tabS" aria-selected="true" aria-controls="paneS">Search</button>
       <button type="button" role="tab" id="tabR" aria-selected="false" aria-controls="paneR">My route</button>
       <button type="button" role="tab" id="tabP" aria-selected="false" aria-controls="paneP">Progress</button>
+      <button type="button" role="tab" id="tabG" aria-selected="false" aria-controls="paneG">Programme</button>
       <button type="button" role="tab" id="tabL" aria-selected="false" aria-controls="paneL">Launch Ceremony</button>
     </div>
     <div class="pane" id="paneS" role="tabpanel" aria-labelledby="tabS">
@@ -254,6 +255,13 @@ button,input,select{font:inherit;color:inherit}
         <p class="hint" id="syncStatus"></p>
       </div>
     </div>
+    <div class="pane" id="paneG" role="tabpanel" aria-labelledby="tabG" hidden>
+      <div class="lhead"><h2>Programme</h2><p>14 to 18 December 2026</p>
+        <div class="lchips"><span>5 days</span><span>212 participants</span><span>22 projects pitched</span><span>6 industrial talks</span></div></div>
+      <p class="big" id="gNow"></p>
+      <div class="gdays" id="gDays" role="group" aria-label="Choose a day"></div>
+      <div id="gBody"></div>
+    </div>
     <div class="pane" id="paneL" role="tabpanel" aria-labelledby="tabL" hidden>
       <div class="lhead"><p>iREX 22 · Idea Regeneration Expo 2026</p><h2>Official launching</h2><p>22nd Idea Regeneration Expo (iReX22) and Applied Intelligence Innovation Forum (AIIF) 2026</p>
         <div class="lchips"><span>Wed, 16 Dec 2026</span><span>3:00 to 4:30 pm</span><span>Chancellor Hall, MSU</span></div></div>
@@ -287,7 +295,7 @@ button,input,select{font:inherit;color:inherit}
 .dl,.dw,.dgal{list-style:none;padding:0;margin:6px 0 12px;display:grid;gap:8px}.dl details{background:var(--card);border:1px solid var(--line);border-radius:4px}.dl summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px}.dl summary::-webkit-details-marker{display:none}.dn{display:grid;gap:2px;min-width:0}.dn small{color:var(--mute);font-size:13px}.dst{margin-left:auto;flex:none;white-space:nowrap;font-family:var(--mono);font-size:13px;background:#1a1a1a;color:var(--sign);padding:3px 8px;border-radius:2px}.dst.ok{background:var(--sign);color:#1a1a1a}.dl details>:not(summary){margin:0 12px 12px}.dw li{display:flex;gap:8px;align-items:center;font-size:14px}.dw small{color:var(--mute)}.dw .tag{font-size:12px;padding:3px 6px}.wa{display:inline-flex;align-items:center;text-decoration:none;background:var(--sign)!important;color:#1a1a1a!important}
 .dfil{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dgal{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.dgal a{display:grid;gap:3px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px;font-size:12px}.dgal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px;background:var(--oth)}.dgal small{color:var(--mute)}.syncbox a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
 .eyew{position:relative;display:inline-flex;align-self:center;align-items:center}.eye{display:inline-flex!important;align-items:center;justify-content:center;margin:0!important;padding:0 2px;border:0!important;background:none!important;box-shadow:none!important;min-width:40px}.eye svg{width:34px;height:26px}.eyetip{position:absolute;top:calc(100% + 6px);right:0;white-space:nowrap;background:#1a1a1a;color:var(--sign);font-family:var(--mono);font-size:13px;padding:6px 10px;border-radius:2px;z-index:20}
-.dashov{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:16px max(4vw,16px) 40px}.dashov[hidden]{display:none}.dashov #paneP{max-width:900px;margin:0 auto}.dashbar{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:900px;margin:-16px auto 12px;padding:14px 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}.dashbar h2{font-size:clamp(18px,3vw,24px)}.teebtn{background:var(--card);color:var(--ink);margin-top:-2px}.teechk{display:flex;align-items:flex-start;gap:12px;margin:12px 0 4px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:var(--card);cursor:pointer}.teechk input{width:26px;height:26px;margin:0;flex:none;accent-color:#003f20;cursor:pointer}.teechk b{display:block;font-weight:800}.teechk small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.teechk small a{color:var(--ink)}.dbtns{display:flex;gap:8px;flex:none}.dashbar h2{min-width:0}@media(max-width:520px){.dashbar h2{font-size:14px}.dbtns{gap:6px}.dbtns .btn{padding:0 11px}}.syncbox{scroll-margin-top:84px}
+.dashov{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:16px max(4vw,16px) 40px}.dashov[hidden]{display:none}.dashov #paneP{max-width:900px;margin:0 auto}.dashbar{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:900px;margin:-16px auto 12px;padding:14px 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}.dashbar h2{font-size:clamp(18px,3vw,24px)}@media(max-width:480px){.tabs:has(#tabR:not([hidden])) button{font-size:11px!important;letter-spacing:.02em!important;padding:0 1px!important}}.gdays{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 2px}.gd{position:relative;display:grid;justify-items:center;align-content:center;min-height:58px;padding:6px 0;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}.gd small{font:500 11px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.gd b{font-size:20px;line-height:1.1}.gd.on{background:var(--ink);color:var(--sign)}.gd.on small{color:inherit;opacity:.8}.gd.today::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#c8102e}.gh{margin:10px 0 0;font-size:18px}.gv{margin:2px 0 0;color:var(--mute);font-size:14px}.gnote{margin:8px 0 0;padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;font-size:14px}#paneG .tl{margin-top:12px}.gogo{display:inline-block;margin-top:8px;min-height:36px;padding:0 12px;border:2px solid var(--ink);border-radius:8px;background:var(--sign);color:#1a1a1a;font:inherit;font-weight:800;font-size:14px;cursor:pointer}#gNow:empty{display:none}.teebtn{background:var(--card);color:var(--ink);margin-top:-2px}.teechk{display:flex;align-items:flex-start;gap:12px;margin:12px 0 4px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:var(--card);cursor:pointer}.teechk input{width:26px;height:26px;margin:0;flex:none;accent-color:#003f20;cursor:pointer}.teechk b{display:block;font-weight:800}.teechk small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.teechk small a{color:var(--ink)}.dbtns{display:flex;gap:8px;flex:none}.dashbar h2{min-width:0}@media(max-width:520px){.dashbar h2{font-size:14px}.dbtns{gap:6px}.dbtns .btn{padding:0 11px}}.syncbox{scroll-margin-top:84px}
 .eo{position:relative;display:inline-block}
 .pu{position:absolute;left:50%;top:52%;width:.2em;height:.2em;margin:-.1em 0 0 -.1em;border-radius:50%;background:currentColor;animation:look 6s ease-in-out infinite}
 @keyframes look{0%,12%{transform:translate(0,0)}18%,30%{transform:translate(-.13em,-.02em)}36%,46%{transform:translate(.13em,-.02em)}52%,60%{transform:translate(.1em,.1em)}66%,74%{transform:translate(-.1em,.1em)}80%,84%{transform:translate(0,-.12em)}88%,100%{transform:translate(0,0)}}
@@ -910,11 +918,57 @@ function renderLaunch(){const {now,s,e,cur}=lState();
  document.getElementById("tl").innerHTML=LP.map((it,i)=>{const past=now>=myt(it[1]);return `<li class="${it[4]?"key ":""}${i===cur?"now":past?"past":""}"><time>${it[0]}<small>to ${it[1]} pm</small></time><div><b>${esc(it[2])}</b><p>${esc(it[3])}</p>${i===cur?`<span class="npill">Now</span>`:""}${it[4]?`<span class="kpill">Key moment</span>`:""}</div></li>`}).join("")}
 document.getElementById("lbar").addEventListener("click",()=>{setTab("L");document.getElementById("tabL").scrollIntoView({block:"nearest"})});
 
-setInterval(()=>{renderBar();if(tab==="L")renderLaunch()},30000);
-const tabs={S:"tabS",R:"tabR",L:"tabL"};
+setInterval(()=>{renderBar();if(tab==="L")renderLaunch();if(tab==="G")renderProg()},30000);
+// ---------- programme (all five days) ----------
+/* item: [start, end, icon, title, detail, flags]  flags: key = key moment, go = link to Launch Ceremony tab, ~ = approximate time, by = "by" this time */
+const PG=[
+ {d:14,chip:"Mon",name:"Pitch Day 1",venue:"Orchid Room, Level 3, Science Tower",sub:"Entrepreneurial and Commercialisation Competition",items:[
+  ["09:15","11:00","🎤","Pitching, projects 1 to 3"],["11:15","13:00","🎤","Pitching, projects 4 to 6"],["14:00","15:10","🎤","Pitching, projects 7 to 8"],["15:25","17:10","🎤","Pitching, projects 9 to 11"]]},
+ {d:15,chip:"Tue",name:"Pitch Day 2",venue:"Orchid Room, Level 3, Science Tower",sub:"Entrepreneurial and Commercialisation Competition",items:[
+  ["09:15","11:00","🎤","Pitching, projects 12 to 14"],["11:15","13:00","🎤","Pitching, projects 15 to 17"],["14:00","15:10","🎤","Pitching, projects 18 to 19"],["15:25","17:10","🎤","Pitching, projects 20 to 22"]]},
+ {d:16,chip:"Wed",name:"Opening Day",venue:"Chancellor Hall",items:[
+  ["09:00","10:00","🚪","iReX22 starts","The exhibition opens at Chancellor Hall.","key"],
+  ["10:00","13:00","🎙️","AIIF 2026 forum","Tourism keynote, tech showcase, AI risks talk and panel discussion."],
+  ["13:00","14:00","🍽️","Lunch and networking"],
+  ["14:00","14:30","🖼️","Exhibition viewing and product demos"],
+  ["14:30","15:00","🏛️","Guest-of-Honour visits NEXUS LAB","Level 7, Science Tower."],
+  ["15:00","17:00","🏆","Official Opening of iReX22 and AIIF","Opened by the President of MSU.","key go"],
+  ["17:00",null,"🖼️","The exhibition stays open","Open to all guests and participants."]]},
+ {d:17,chip:"Thu",name:"Talk Day",venue:"Chancellor Hall",note:"Students are being evaluated from 9:15 am to 5:00 pm, so some may be busy.",items:[
+  ["10:00","10:45","🛰️","Industrial Talk 1","Dr. Yogeswaran, National Space Program."],
+  ["10:45","11:30","📱","Industrial Talk 2","Mr. Ramdan, Layar Digital Sdn Bhd."],
+  ["11:30","12:15","🎮","Industrial Talk 3","Mr. C J Martin, Malaysian Game Development (WIRA)."],
+  ["12:15","13:00","♻️","Industrial Talk 4","Campus E-Waste Awareness Talk and Collection Point (ERTH)."],
+  ["14:00","14:45","✈️","Industrial Talk 5","Batik Air."],
+  ["14:45","15:30","💡","Industrial Talk 6","AZR Technologies."]]},
+ {d:18,chip:"Fri",name:"Prize Giving Day",venue:"Chancellor Hall",items:[
+  ["10:00","10:30","🎓","Guest-of-Honour arrives","Professor Puan Sri Datuk Dr. Junainah Abd Hamid, Vice Chancellor."],
+  ["10:30","10:50","🎬","Prize Giving Ceremony begins","Welcome speech, Negaraku, MSU song and the iReX22 highlights video.","key"],
+  ["10:50","12:00","🏆","Competition and evaluation awards","SDG, Tech, Poster, Industrial, Presentation, IEEE and the Entrepreneurial and Commercialisation Competition.","key ~"],
+  ["12:00","12:35","🥇","Industrial-based and Best Final Year Project awards","Presented in batches, with a group photo per department.","~"],
+  ["13:00",null,"👏","Closing","The prize giving ends by 1:00 pm.","by"]]}];
+const pgT=(d,t)=>{const [h,m]=t.split(":").map(Number);return Date.UTC(2026,11,d,h-8,m)};
+const pgFmt=t=>{let [h,m]=t.split(":").map(Number);const ap=h<12?"am":"pm";h=h%12||12;return [h+":"+String(m).padStart(2,"0"),ap]};
+let gDay=null;
+function renderProg(){const now=Date.now(),flat=[];
+ PG.forEach((D,di)=>D.items.forEach(it=>flat.push({di,D,it,s:pgT(D.d,it[0]),e:it[1]?pgT(D.d,it[1]):null})));
+ const cur=flat.find(x=>x.e&&now>=x.s&&now<x.e),nxt=flat.find(x=>x.s>now);
+ const td=new Date(now+8*3600e3),today=td.getUTCFullYear()===2026&&td.getUTCMonth()===11?td.getUTCDate():0;
+ if(gDay===null){const ti=PG.findIndex(D=>D.d===today);gDay=cur?cur.di:ti>=0?ti:(nxt||flat[flat.length-1]).di}
+ const gn=document.getElementById("gNow");
+ if(cur)gn.innerHTML=`Now: <b>${esc(cur.it[3])}</b> · ${cur.D.chip} ${cur.D.d} Dec`;
+ else if(nxt){const f=pgFmt(nxt.it[0]);gn.innerHTML=`Up next: <b>${esc(nxt.it[3])}</b> · ${nxt.D.chip} ${nxt.D.d} Dec, ${f[0]} ${f[1]}`}
+ else gn.textContent="iReX22 has ended. Thank you for joining us!";
+ document.getElementById("gDays").innerHTML=PG.map((D,i)=>`<button type="button" class="gd${i===gDay?" on":""}${D.d===today?" today":""}" data-gd="${i}" aria-pressed="${i===gDay}" aria-label="${D.chip} ${D.d} December, ${esc(D.name)}${D.d===today?", today":""}"><small>${D.chip}</small><b>${D.d}</b></button>`).join("");
+ const D=PG[gDay];
+ document.getElementById("gBody").innerHTML=`<h3 class="gh">${D.chip} ${D.d} Dec · ${esc(D.name)}</h3><p class="gv">📍 ${esc(D.venue)}</p>${D.sub?`<p class="gv">${esc(D.sub)}</p>`:""}${D.note?`<p class="gnote">${esc(D.note)}</p>`:""}
+ <ol class="tl">${D.items.map(it=>{const s=pgT(D.d,it[0]),e=it[1]?pgT(D.d,it[1]):null,fl=(it[5]||"").split(" "),isNow=!!e&&now>=s&&now<e,past=!!e&&now>=e,f=pgFmt(it[0]);
+  return `<li class="${fl.includes("key")?"key ":""}${isNow?"now":past?"past":""}"><time>${f[0]}<small>${f[1]}${fl.includes("~")?" · about":fl.includes("by")?" · latest":""}</small></time><div><b>${it[2]} ${esc(it[3])}</b>${it[4]?`<p>${esc(it[4])}</p>`:""}${isNow?`<span class="npill">Now</span>`:""}${fl.includes("key")?`<span class="kpill">Key moment</span>`:""}${fl.includes("go")?`<button type="button" class="gogo" data-go="L">See the full ceremony &rarr;</button>`:""}</div></li>`}).join("")}</ol>`}
+document.getElementById("paneG").addEventListener("click",e=>{const d=e.target.closest("[data-gd]");if(d){gDay=+d.dataset.gd;renderProg();return}if(e.target.closest("[data-go]"))setTab("L")});
+const tabs={S:"tabS",R:"tabR",G:"tabG",L:"tabL"};
 function setTab(k){tab=k;Object.entries(tabs).forEach(([n,id])=>{const on=n===k;document.getElementById(id).setAttribute("aria-selected",on);document.getElementById("pane"+n).hidden=!on});
  sel=null;document.getElementById("detail").innerHTML=``;
- if(k==="S")search();else if(k==="R")renderRoute();else if(k==="P"){route=[];found=new Set();renderProgress();draw();zoomTo(VB[floor])}else{route=[];found=new Set();renderLaunch();setFloor(3);draw();zoomTo([110,110,420,512])}}
+ if(k==="S")search();else if(k==="R")renderRoute();else if(k==="P"){route=[];found=new Set();renderProgress();draw();zoomTo(VB[floor])}else if(k==="G"){route=[];found=new Set();gDay=null;renderProg();draw()}else{route=[];found=new Set();renderLaunch();setFloor(3);draw();zoomTo([110,110,420,512])}}
 Object.entries(tabs).forEach(([k,id])=>document.getElementById(id).addEventListener("click",()=>setTab(k)));
 svg.addEventListener("click",e=>{if(dragged){dragged=false;return}if(e.target.closest(".mini")){const up=[...new Set(route.length?route:[...found])].filter(c=>pos[c]&&pos[c].f===4);setFloor(4);focus(up);return}const g=e.target.closest(".bt");if(g&&isM(g.dataset.b)){if(!route.length)found=new Set([g.dataset.b]);showDetail(g.dataset.b)}});
 svg.addEventListener("keydown",e=>{const g=e.target.closest(".bt");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showDetail(g.dataset.b)}});
