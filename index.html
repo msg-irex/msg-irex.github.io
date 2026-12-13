@@ -684,7 +684,7 @@ function drawSeal(x,cx,cy,R,ang,o){const RED="#c8102e";x.save();x.translate(cx,c
  // uneven pressure: two faded areas
  x.globalAlpha=1;[[R*.55,-R*.45,.42],[-R*.6,R*.5,.3]].forEach(([gx2,gy2,al])=>{const g=x.createRadialGradient(gx2,gy2,0,gx2,gy2,R*.95);g.addColorStop(0,`rgba(0,0,0,${al})`);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(-R-10,-R-10,2*R+20,2*R+20)});
  // serial number, printed after the grunge so it stays readable
- if(o.no){x.globalCompositeOperation="source-over";x.globalAlpha=.92;x.fillStyle=RED;x.textAlign="center";x.textBaseline="middle";x.font='700 21px "DM Mono"';x.fillText(o.no,0,R-78);
+ if(o.no){x.globalCompositeOperation="source-over";x.globalAlpha=.92;x.fillStyle=RED;x.textAlign="center";x.textBaseline="middle";x.font='700 20px "DM Mono"';{const rn=R-79,ch=[...o.no],w=ch.map(c=>x.measureText(c).width+2),tot=w.reduce((p,q)=>p+q,0);let a=Math.PI/2+tot/2/rn;ch.forEach((c,i)=>{const d=w[i]/rn;a-=d/2;x.save();x.translate(rn*Math.cos(a),rn*Math.sin(a));x.rotate(a-Math.PI/2);x.fillText(c,0,0);x.restore();a-=d/2})}
   x.globalCompositeOperation="destination-out";for(let i=0;i<70;i++){x.globalAlpha=.3+Math.random()*.5;const s2=Math.random()*1.4+.4;x.fillRect(-52+Math.random()*104,R-90+Math.random()*24,s2,s2)}}
  x.restore()}
 
