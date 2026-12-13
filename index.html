@@ -77,6 +77,8 @@ button,input,select{font:inherit;color:inherit}
 @media(min-width:900px){.dock{display:none}}
 .souvbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:6px 0 10px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--sign);font:inherit;font-weight:500;font-size:15px;cursor:pointer}
 .souvbtn[hidden]{display:none}
+.stubtn{margin:12px 0 4px}.stubtn:disabled{background:var(--card);color:var(--mute);border-color:var(--line);cursor:default}
+.stupick{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 12px;cursor:pointer}
 .souvov{position:fixed;inset:0;z-index:80;background:rgba(20,20,20,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;place-items:center;padding:16px;overflow:auto}
 .souvov[hidden]{display:none}
 .souvbox{position:relative;width:min(520px,100%);background:var(--card);border:1px solid var(--ink);border-radius:6px;padding:20px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
@@ -460,7 +462,7 @@ function showDetail(c){sel=c;const s=byB[c],d=document.getElementById("detail");
  if(!s){const pn=c.startsWith("PNJ-MSG-");d.innerHTML=`<div class="row"><span class="chip"${pn?' style="background:var(--pnjk)"':""}>${esc(bl(c))}</span><span class="chip p">Level ${pos[c].f}</span></div><h2>${pn?"PNJ-M booth":"MSG booth"}</h2><p class="empty">No student is placed at this booth yet.</p><p class="h3">How to get there</p><ol class="dirs">${directions(c).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
   document.querySelectorAll(".res,.prow").forEach(r=>r.classList.toggle("on",r.dataset.b===c));draw();return}
  const e=EV[c];
- d.innerHTML=`<div class="row"><span class="chip">${esc(bl(s.b))}</span><span class="chip p">${esc(s.p)}</span>${isL()?`<span class="pills">${pillsHTML(c)}</span>`:""}</div><h2>${esc(s.n)}</h2>${s.t?`<p><b>${esc(s.t)}</b></p>`:""}${s.s?`<p>${esc(s.s)}</p>`:""}
+ d.innerHTML=`<div class="row"><span class="chip">${esc(bl(s.b))}</span><span class="chip p">${esc(s.p)}</span>${isL()?`<span class="pills">${pillsHTML(c)}</span>`:""}</div><h2>${esc(s.n)}</h2>${s.t?`<p><b>${esc(s.t)}</b></p>`:""}${s.s?`<p>${esc(s.s)}</p>`:""}${!isL()?stuSouvBtn(c):""}
  <dl><dt>Supervisor</dt><dd>${esc(s.sv)}</dd>${isL()?`<dt>Evaluator</dt><dd>${esc(s.ev)}</dd>`:""}${e&&isL()?`<dt>Evaluated</dt><dd>${esc(fmt(e.at))}${e.by?` by ${esc(e.by)}`:""}</dd>`:""}${SVC[c]&&isL()?`<dt>SV checked</dt><dd>${esc(fmt(SVC[c].at))}${SVC[c].by?` by ${esc(SVC[c].by)}`:""}</dd>`:""}</dl>
  <p class="h3">How to get there</p><ol class="dirs">${directions(c).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
 `;
@@ -638,6 +640,71 @@ function drawStamp(x,cx,cy,R,ang){const RED="#c8102e";x.save();x.translate(cx,cy
  // worn ink texture
  x.globalCompositeOperation="destination-out";x.globalAlpha=1;for(let i=0;i<140;i++){const rr2=Math.random()*R,th=Math.random()*7;x.beginPath();x.arc(Math.cos(th)*rr2,Math.sin(th)*rr2,Math.random()*1.6+.3,0,7);x.fill()}
  x.restore()}
+function drawSeal(x,cx,cy,R,ang,o){const RED="#c8102e";x.save();x.translate(cx,cy);x.rotate(ang);x.strokeStyle=RED;x.fillStyle=RED;x.lineJoin="round";
+ // scalloped outer edge
+ x.lineWidth=5;x.beginPath();const B=44;for(let i=0;i<=360;i++){const t=i/360*Math.PI*2,r=R-4+4*Math.cos(t*B);i?x.lineTo(r*Math.cos(t),r*Math.sin(t)):x.moveTo(r*Math.cos(t),r*Math.sin(t))}x.closePath();x.stroke();
+ x.lineWidth=2;x.beginPath();x.arc(0,0,R-16,0,7);x.stroke();
+ x.lineWidth=2.5;x.beginPath();x.arc(0,0,R-58,0,7);x.stroke();
+ // ring text
+ const tr=R-37,arcText=(t,top)=>{x.font='700 17px "Lexend"';x.textAlign="center";x.textBaseline="middle";const chars=[...t],w=chars.map(ch=>x.measureText(ch).width+3),tot=w.reduce((p,q)=>p+q,0);
+  let a=top?-Math.PI/2-tot/2/tr:Math.PI/2+tot/2/tr;chars.forEach((ch,i)=>{const d=w[i]/tr;a+=top?d/2:-d/2;x.save();x.translate(tr*Math.cos(a),tr*Math.sin(a));x.rotate(top?a+Math.PI/2:a-Math.PI/2);x.fillText(ch,0,0);x.restore();a+=top?d/2:-d/2})};
+ arcText(o.top,true);arcText(o.bottom,false);
+ const star=(sx,sy,s)=>{x.beginPath();for(let i=0;i<10;i++){const r=i%2?s*.45:s,t=-Math.PI/2+i*Math.PI/5;x.lineTo(sx+r*Math.cos(t),sy+r*Math.sin(t))}x.closePath();x.fill()};
+ star(-tr,0,9);star(tr,0,9);
+ // sunburst inner seal
+ const r1=R-70,r2=R-80,P=40;x.lineWidth=2;x.beginPath();for(let i=0;i<=P*2;i++){const t=i/(P*2)*Math.PI*2,r=i%2?r2:r1;i?x.lineTo(r*Math.cos(t),r*Math.sin(t)):x.moveTo(r*Math.cos(t),r*Math.sin(t))}x.closePath();x.stroke();
+ x.beginPath();x.arc(0,0,r2-8,0,7);x.lineWidth=1.5;x.stroke();
+ // banner across the centre
+ const bw=R*1.42,bh=58,bx=-bw/2,by=-bh/2-4,nt=16;
+ x.save();x.globalCompositeOperation="destination-out";x.fillRect(bx-4,by-4,bw+8,bh+8);x.restore();
+ x.lineWidth=3;x.beginPath();x.moveTo(bx-nt,by);x.lineTo(bx+bw+nt,by);x.lineTo(bx+bw,by+bh/2);x.lineTo(bx+bw+nt,by+bh);x.lineTo(bx-nt,by+bh);x.lineTo(bx,by+bh/2);x.closePath();x.stroke();
+ x.lineWidth=1.2;x.beginPath();x.moveTo(bx+4,by+6);x.lineTo(bx+bw-4,by+6);x.moveTo(bx+4,by+bh-6);x.lineTo(bx+bw-4,by+bh-6);x.stroke();
+ x.textAlign="center";x.textBaseline="middle";let fs=34;x.font=`800 ${fs}px "Lexend"`;while(x.measureText(o.banner).width>bw-26&&fs>18){fs--;x.font=`800 ${fs}px "Lexend"`}x.fillText(o.banner,0,by+bh/2+1);
+ x.font='500 13px "DM Mono"';x.fillText(o.sub,0,by+bh+20);x.fillText(o.sub2||"",0,by-16);
+ // distressed ink (heavy grunge)
+ x.globalCompositeOperation="destination-out";
+ // fine grain over the whole seal
+ for(let i=0;i<5200;i++){const rr2=Math.sqrt(Math.random())*(R+6),th=Math.random()*7;x.globalAlpha=.25+Math.random()*.75;const s=Math.random()*1.6+.4;x.fillRect(Math.cos(th)*rr2,Math.sin(th)*rr2,s,s)}
+ // larger worn specks
+ for(let i=0;i<520;i++){const rr2=Math.sqrt(Math.random())*R,th=Math.random()*7;x.globalAlpha=.55+Math.random()*.45;x.beginPath();x.arc(Math.cos(th)*rr2,Math.sin(th)*rr2,Math.random()*2.8+.5,0,7);x.fill()}
+ // blotches where the ink did not take
+ for(let i=0;i<14;i++){const rr2=Math.random()*R,th=Math.random()*7,bx2=Math.cos(th)*rr2,by2=Math.sin(th)*rr2,br=8+Math.random()*22;if(Math.abs(bx2)<R*.8&&Math.abs(by2+4)<52)continue;x.globalAlpha=1;
+  for(let k=0;k<40;k++){const a2=Math.random()*7,d2=Math.random()*br;x.beginPath();x.arc(bx2+Math.cos(a2)*d2,by2+Math.sin(a2)*d2,Math.random()*3+1,0,7);x.fill()}}
+ // scratches
+ for(let i=0;i<55;i++){const rr2=Math.random()*R,th=Math.random()*7,l=8+Math.random()*46;if(Math.abs(Math.cos(th)*rr2)<R*.85&&Math.abs(Math.sin(th)*rr2+4)<40)continue;x.globalAlpha=.4+Math.random()*.5;x.save();x.translate(Math.cos(th)*rr2,Math.sin(th)*rr2);x.rotate(Math.random()*7);x.fillRect(-l/2,-.8,l,1+Math.random()*2);x.restore()}
+ // broken outer rim
+ for(let i=0;i<9;i++){const t=Math.random()*7,w2=.05+Math.random()*.12;x.globalAlpha=.7+Math.random()*.3;x.beginPath();x.arc(0,0,R+2,t,t+w2);x.arc(0,0,R-12,t+w2,t,true);x.closePath();x.fill()}
+ // uneven pressure: two faded areas
+ x.globalAlpha=1;[[R*.55,-R*.45,.42],[-R*.6,R*.5,.3]].forEach(([gx2,gy2,al])=>{const g=x.createRadialGradient(gx2,gy2,0,gx2,gy2,R*.95);g.addColorStop(0,`rgba(0,0,0,${al})`);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(-R-10,-R-10,2*R+20,2*R+20)});
+ x.restore()}
+
+function wrapLines(x,t,maxW,maxL){const words=String(t||"").split(/\s+/),lines=[];let cur="";for(const w of words){const tr=cur?cur+" "+w:w;if(x.measureText(tr).width>maxW&&cur){lines.push(cur);cur=w}else cur=tr}if(cur)lines.push(cur);
+ if(lines.length>maxL){lines.length=maxL;let l=lines[maxL-1];while(x.measureText(l+"…").width>maxW&&l.length)l=l.slice(0,-1);lines[maxL-1]=l.replace(/\s+\S*$/,"")+"…"}return lines}
+async function drawStudentSouvenir(stu,imgs,bg){
+ try{await Promise.all(['500 40px "Lexend"','700 40px "Lexend"','400 24px "Lexend"','500 20px "DM Mono"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const INK="#1a1a1a",NAVY="#22356b",GREEN="#003f20",MINT="#98f59b",MUTE="#5d6470",lab=b=>String(b||"").replace(/^PNJ-MSG-/,"PNJ-M");
+ if(bg)x.drawImage(bg,0,0,W,H);else{x.fillStyle="#f4f6f8";x.fillRect(0,0,W,H)}
+ x.textBaseline="alphabetic";x.textAlign="left";
+ x.fillStyle=GREEN;x.font='500 22px "DM Mono"';x.fillText("MY iREX 2026 EXHIBIT",64,232);
+ let fs=58;x.font=`700 ${fs}px "Lexend"`;while(x.measureText(stu.n).width>1110&&fs>34){fs-=2;x.font=`700 ${fs}px "Lexend"`}x.fillStyle=NAVY;x.fillText(stu.n,62,300);
+ x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText(`${stu.p} · Booth ${lab(stu.b)} · Dept. of Media Science & Graphic`,64,344);
+ x.fillStyle=INK;x.font='500 28px "Lexend"';const tl=wrapLines(x,stu.t,1110,2);tl.forEach((l,i)=>x.fillText(l,64,400+i*38));
+ const n=Math.min(9,Math.max(9,imgs.length)),cols=3,rows=3,SX=64,SY=400+tl.length*38+22,SW=W-128,AH=Math.min(720,1220-SY),gx=22,gy=22,cw=(SW-(cols-1)*gx)/cols,ch=(AH-(rows-1)*gy)/rows,cap=0;
+ for(let i=0;i<n;i++){const r=Math.floor(i/cols),col=i%cols,cx=SX+col*(cw+gx),cy=SY+r*(ch+gy),im=imgs[i];
+  x.save();x.shadowColor="rgba(20,30,50,.18)";x.shadowBlur=18;x.shadowOffsetY=6;rr(x,cx,cy,cw,ch,14);x.fillStyle="#fff";x.fill();x.restore();
+  x.save();rr(x,cx+10,cy+10,cw-20,ch-20,8);x.clip();
+  if(im){const sc=Math.max((cw-20)/im.width,(ch-20)/im.height),iw=im.width*sc,ih=im.height*sc;x.drawImage(im,cx+10+(cw-20-iw)/2,cy+10+(ch-20-ih)/2,iw,ih)}
+  else{x.fillStyle="#eef1f4";x.fillRect(cx+10,cy+10,cw-20,ch-20);x.fillStyle="#b8c0ca";x.font='500 22px "DM Mono"';x.textAlign="center";x.fillText(String(i+1).padStart(2,"0"),cx+cw/2,cy+ch/2+8);x.textAlign="left"}
+  x.restore()}
+ const FY=SY+AH+66;
+ x.fillStyle=NAVY;x.font='700 40px "Lexend"';x.fillText(`Booth ${lab(stu.b)}`,64,FY);
+ x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText(`${imgs.length} moment${imgs.length===1?"":"s"} at iREX 2026`,64,FY+44);
+ rr(x,64,FY+78,210,54,27);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font='500 22px "DM Mono"';x.fillText("EXHIBITOR",96,FY+113);
+ x.fillStyle=GREEN;x.font='500 26px "Lexend"';x.fillText("Thank you for exhibiting",64,FY+200);x.fillText("at iREX 2026, Chancellor Hall.",64,FY+236);
+ {const L=document.createElement("canvas");L.width=W;L.height=H;drawSeal(L.getContext("2d"),1022,SY+AH-Math.round(ch/4)+172,172,-0.18,{top:"MSG EXCLUSIVE · iREX 2026",bottom:"MEDIA SCIENCE & GRAPHIC",banner:"MSG EXHIBITOR",sub:"CHANCELLOR HALL",sub2:"16 - 18 DEC"});x.drawImage(L,0,0)}
+ return c}
+
 const SOUV_FRAMES=9; /* 3 x 3 grid; grows if a lecturer uploads more */
 async function drawSouvenir(){
  try{await Promise.all(['500 40px "Lexend"','700 40px "Lexend"','400 24px "Lexend"','500 20px "DM Mono"','400 20px "DM Mono"'].map(f=>document.fonts.load(f)))}catch(x){}
@@ -665,7 +732,7 @@ async function drawSouvenir(){
  x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText(`${shots.length} shot${shots.length===1?"":"s"} at the booths`,64,FY+44);
  rr(x,64,FY+78,268,54,27);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font='500 22px "DM Mono"';x.fillText("ALL CHECKS DONE",92,FY+113);
  x.fillStyle=GREEN;x.font='500 26px "Lexend"';x.fillText("Thank you for evaluating",64,FY+200);x.fillText("at iREX 2026, Chancellor Hall.",64,FY+236);
- {const L=document.createElement("canvas");L.width=W;L.height=H;drawStamp(L.getContext("2d"),1030,FY-36,150,-0.21);x.drawImage(L,0,0)}
+ {const L=document.createElement("canvas");L.width=W;L.height=H;drawSeal(L.getContext("2d"),1022,SY+AH-Math.round(((AH-(rows-1)*gy)/rows)/4)+172,172,-0.18,{top:"iREX 2026 · MSU",bottom:"MEDIA SCIENCE & GRAPHIC",banner:"MSG EXCLUSIVE",sub:"CHANCELLOR HALL",sub2:"16 - 18 DEC"});x.drawImage(L,0,0)}
  return c}
 let souvBlob=null;
 function souvOverlay(){let o=document.getElementById("souvOv");if(o)return o;o=document.createElement("div");o.id="souvOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Your iREX souvenir");
@@ -683,6 +750,33 @@ async function openSouvenir(celebrate){const o=souvOverlay(),box=o.querySelector
  try{const c=await drawSouvenir();await new Promise(ok=>c.toBlob(b=>{souvBlob=b;ok()},"image/png"));const im=new Image();im.alt="Your iREX 2026 contact sheet";im.src=URL.createObjectURL(souvBlob);box.innerHTML="";box.appendChild(im)}
  catch(x){box.innerHTML="<span>Sorry, the souvenir could not be made. Please try again.</span>"}}
 
+
+/* ---------- Student souvenir (photos from their own phone, nothing uploaded) ---------- */
+const STU_UNLOCK=new Date("2026-12-16T00:00:00+08:00").getTime(),stuTest=/[?&]souvtest=1/.test(location.search);
+const stuOpen=()=>stuTest||Date.now()>=STU_UNLOCK;
+function stuSouvBtn(c){return stuOpen()?`<button type="button" class="souvbtn stubtn" data-stu="${esc(c)}"><span aria-hidden="true">&#127902;</span> Make my iREX souvenir</button>`:`<button type="button" class="souvbtn stubtn" disabled><span aria-hidden="true">&#128274;</span> iREX souvenir unlocks on 16 Dec</button>`}
+const fileImg=f=>new Promise(ok=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const S=1000,sc=Math.min(1,S/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u});
+let stuBlob=null,stuB=null;
+function stuOverlay(){let o=document.getElementById("stuOv");if(o)return o;o=document.createElement("div");o.id="stuOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Your iREX souvenir");
+ o.innerHTML=`<div class="souvbox"><div class="confetti" aria-hidden="true"></div><p class="souvk">MSG Exhibitor</p><h2 id="stuTitle">Your iREX souvenir</h2><p class="souvp">Pick up to 9 photos from your phone. They stay on your phone and are not uploaded.</p>
+ <label class="btn souvmain stupick"><input type="file" id="stuFiles" accept="image/*" multiple hidden>Choose photos</label>
+ <div class="souvimg" id="stuImg"><span>Your souvenir will appear here.</span></div>
+ <div class="souvbtns"><button type="button" class="btn souvmain" id="stuShare" disabled>Save or share</button><button type="button" class="btn" id="stuClose">Close</button></div><p class="souvmsg" id="stuMsg"></p></div>`;
+ document.body.appendChild(o);
+ o.querySelector("#stuClose").addEventListener("click",()=>{o.hidden=true;document.body.style.overflow=""});
+ o.querySelector("#stuFiles").addEventListener("change",async e=>{const fs=[...e.target.files].slice(0,9),m=o.querySelector("#stuMsg"),box=o.querySelector("#stuImg");if(!fs.length)return;
+  m.textContent=e.target.files.length>9?"Only the first 9 photos are used.":"";box.innerHTML="<span>Developing your souvenir…</span>";stuBlob=null;o.querySelector("#stuShare").disabled=true;
+  try{const imgs=(await Promise.all(fs.map(fileImg))).filter(Boolean),bg=await loadImg(window.SOUV_BG||"souvenir-bg.jpg"),c=await drawStudentSouvenir(byB[stuB],imgs,bg);
+   await new Promise(ok=>c.toBlob(b=>{stuBlob=b;ok()},"image/png"));const im=new Image();im.alt="Your iREX 2026 souvenir";im.src=URL.createObjectURL(stuBlob);box.innerHTML="";box.appendChild(im);o.querySelector("#stuShare").disabled=false;
+   const cf=o.querySelector(".confetti");cf.innerHTML="";for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.animationDelay=(Math.random()*.9)+"s";s.style.background=i%3?"var(--sign)":"#c8102e";cf.appendChild(s)}}
+  catch(x){box.innerHTML="<span>Sorry, the souvenir could not be made. Please try fewer photos.</span>"}
+  e.target.value=""});
+ o.querySelector("#stuShare").addEventListener("click",async()=>{const m=o.querySelector("#stuMsg");if(!stuBlob)return;const s=byB[stuB],fn="iREX2026-"+String(s?s.n:"souvenir").replace(/[^A-Za-z0-9]+/g,"-")+".png",f=new File([stuBlob],fn,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"My iREX 2026 souvenir"});return}}catch(x){if(x&&x.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(stuBlob);a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent="Saved. On iPhone, press and hold the image, then tap Save to Photos."});
+ return o}
+function openStuSouvenir(b){if(!byB[b]||!stuOpen())return;stuB=b;const o=stuOverlay();o.querySelector("#stuTitle").textContent="Your iREX souvenir, "+byB[b].n.split(" ")[0];o.querySelector("#stuImg").innerHTML="<span>Your souvenir will appear here.</span>";o.querySelector("#stuMsg").textContent="";o.querySelector("#stuShare").disabled=true;stuBlob=null;o.querySelector(".confetti").innerHTML="";o.hidden=false;document.body.style.overflow="hidden"}
+document.getElementById("detail").addEventListener("click",e=>{const b=e.target.closest("[data-stu]");if(b)openStuSouvenir(b.dataset.stu)});
 document.getElementById("souvBtn").addEventListener("click",()=>openSouvenir(false));
 document.getElementById("dMore").addEventListener("click",()=>{galN+=12;renderDash()});
 function renderProgress(){renderDash();const nd=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length;
