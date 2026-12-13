@@ -300,6 +300,14 @@ ul.ztip{margin:0;padding-left:1.2em;display:grid;gap:2px}
 .closebig{display:none;position:absolute;right:14px;top:14px;z-index:2;min-height:52px;padding:0 18px;border-radius:999px;font-size:18px}
 .fig.big{position:fixed;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) 0;z-index:50;max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:0;margin:0}
 .fig.big .closebig{display:block}.fig.big .flabel{font-size:16px;padding:5px 12px}
+/* zoom controls: a bar under the map so they never cover booths */
+.fig:not(.big) svg#map{height:calc(100% - 50px)!important}
+.fig:not(.big) .zoom{left:0!important;right:0!important;bottom:0!important;top:auto!important;height:50px!important;display:flex!important;align-items:center;justify-content:flex-end;gap:8px;padding:0 10px!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:var(--bg)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.fig:not(.big) .zoom::before{content:"Pinch or tap to zoom";margin-right:auto;font:400 12px "DM Mono",monospace;color:var(--mute)}
+.fig:not(.big) .zoom button{width:44px!important;height:36px!important;border:1px solid var(--ink)!important;border-radius:4px!important;background:var(--bg)!important}
+.fig:not(.big) .zoom button+button{border-top:1px solid var(--ink)!important}
+.fig:not(.big) .zoom svg{width:18px!important;height:18px!important}
+
 .ztip{font-size:14px;color:var(--mute);margin:0}
 #map .num,#map .nm,#map .fnm{transition:opacity .25s}#map[data-lod="0"] .num:not(.keep),#map:not([data-lod="2"]) .nm,#map:not([data-lod="2"]) .fnm{opacity:0}
 .flabel{position:absolute;left:10px;top:10px;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;border-radius:6px;padding:3px 9px;pointer-events:none}
