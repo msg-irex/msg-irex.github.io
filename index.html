@@ -287,7 +287,7 @@ button,input,select{font:inherit;color:inherit}
 .dl,.dw,.dgal{list-style:none;padding:0;margin:6px 0 12px;display:grid;gap:8px}.dl details{background:var(--card);border:1px solid var(--line);border-radius:4px}.dl summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px}.dl summary::-webkit-details-marker{display:none}.dn{display:grid;gap:2px;min-width:0}.dn small{color:var(--mute);font-size:13px}.dst{margin-left:auto;flex:none;white-space:nowrap;font-family:var(--mono);font-size:13px;background:#1a1a1a;color:var(--sign);padding:3px 8px;border-radius:2px}.dst.ok{background:var(--sign);color:#1a1a1a}.dl details>:not(summary){margin:0 12px 12px}.dw li{display:flex;gap:8px;align-items:center;font-size:14px}.dw small{color:var(--mute)}.dw .tag{font-size:12px;padding:3px 6px}.wa{display:inline-flex;align-items:center;text-decoration:none;background:var(--sign)!important;color:#1a1a1a!important}
 .dfil{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dgal{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.dgal a{display:grid;gap:3px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px;font-size:12px}.dgal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px;background:var(--oth)}.dgal small{color:var(--mute)}.syncbox a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
 .eyew{position:relative;display:inline-flex;align-self:center;align-items:center}.eye{display:inline-flex!important;align-items:center;justify-content:center;margin:0!important;padding:0 2px;border:0!important;background:none!important;box-shadow:none!important;min-width:40px}.eye svg{width:34px;height:26px}.eyetip{position:absolute;top:calc(100% + 6px);right:0;white-space:nowrap;background:#1a1a1a;color:var(--sign);font-family:var(--mono);font-size:13px;padding:6px 10px;border-radius:2px;z-index:20}
-.dashov{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:16px max(4vw,16px) 40px}.dashov[hidden]{display:none}.dashov #paneP{max-width:900px;margin:0 auto}.dashbar{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:900px;margin:-16px auto 12px;padding:14px 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}.dashbar h2{font-size:clamp(18px,3vw,24px)}.dbtns{display:flex;gap:8px;flex:none}.dashbar h2{min-width:0}@media(max-width:520px){.dashbar h2{font-size:14px}.dbtns{gap:6px}.dbtns .btn{padding:0 11px}}.syncbox{scroll-margin-top:84px}
+.dashov{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:16px max(4vw,16px) 40px}.dashov[hidden]{display:none}.dashov #paneP{max-width:900px;margin:0 auto}.dashbar{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:900px;margin:-16px auto 12px;padding:14px 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}.dashbar h2{font-size:clamp(18px,3vw,24px)}.teebtn{background:var(--card);color:var(--ink);margin-top:-2px}.teechk{display:flex;align-items:flex-start;gap:12px;margin:12px 0 4px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:var(--card);cursor:pointer}.teechk input{width:26px;height:26px;margin:0;flex:none;accent-color:#003f20;cursor:pointer}.teechk b{display:block;font-weight:800}.teechk small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.teechk small a{color:var(--ink)}.dbtns{display:flex;gap:8px;flex:none}.dashbar h2{min-width:0}@media(max-width:520px){.dashbar h2{font-size:14px}.dbtns{gap:6px}.dbtns .btn{padding:0 11px}}.syncbox{scroll-margin-top:84px}
 .eo{position:relative;display:inline-block}
 .pu{position:absolute;left:50%;top:52%;width:.2em;height:.2em;margin:-.1em 0 0 -.1em;border-radius:50%;background:currentColor;animation:look 6s ease-in-out infinite}
 @keyframes look{0%,12%{transform:translate(0,0)}18%,30%{transform:translate(-.13em,-.02em)}36%,46%{transform:translate(.13em,-.02em)}52%,60%{transform:translate(.1em,.1em)}66%,74%{transform:translate(-.1em,.1em)}80%,84%{transform:translate(0,-.12em)}88%,100%{transform:translate(0,0)}}
@@ -473,8 +473,8 @@ function showDetail(c){sel=c;const s=byB[c],d=document.getElementById("detail");
  if(!s){const pn=c.startsWith("PNJ-MSG-");d.innerHTML=`<div class="row"><span class="chip"${pn?' style="background:var(--pnjk)"':""}>${esc(bl(c))}</span><span class="chip p">Level ${pos[c].f}</span></div><h2>${pn?"PNJ-M booth":"MSG booth"}</h2><p class="empty">No student is placed at this booth yet.</p><p class="h3">How to get there</p><ol class="dirs">${directions(c).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
   document.querySelectorAll(".res,.prow").forEach(r=>r.classList.toggle("on",r.dataset.b===c));draw();return}
  const e=EV[c];
- d.innerHTML=`<div class="row"><span class="chip">${esc(bl(s.b))}</span><span class="chip p">${esc(s.p)}</span>${isL()?`<span class="pills">${pillsHTML(c)}</span>`:""}</div><h2>${esc(s.n)}</h2>${s.t?`<p><b>${esc(s.t)}</b></p>`:""}${s.s?`<p>${esc(s.s)}</p>`:""}${!isL()?stuSouvBtn(c):""}
- <dl><dt>Supervisor</dt><dd>${esc(s.sv)}</dd>${isL()?`<dt>Evaluator</dt><dd>${esc(s.ev)}</dd>`:""}${e&&isL()?`<dt>Evaluated</dt><dd>${esc(fmt(e.at))}${e.by?` by ${esc(e.by)}`:""}</dd>`:""}${SVC[c]&&isL()?`<dt>SV checked</dt><dd>${esc(fmt(SVC[c].at))}${SVC[c].by?` by ${esc(SVC[c].by)}`:""}</dd>`:""}</dl>
+ d.innerHTML=`<div class="row"><span class="chip">${esc(bl(s.b))}</span><span class="chip p">${esc(s.p)}</span>${isL()?`<span class="pills">${pillsHTML(c)}</span>`:""}</div><h2>${esc(s.n)}</h2>${s.t?`<p><b>${esc(s.t)}</b></p>`:""}${s.s?`<p>${esc(s.s)}</p>`:""}${!isL()?stuSouvBtn(c)+teeBtn(c):""}
+ <dl><dt>Supervisor</dt><dd>${esc(s.sv)}</dd>${isL()?`<dt>Evaluator</dt><dd>${esc(s.ev)}</dd>`:""}${e&&isL()?`<dt>Evaluated</dt><dd>${esc(fmt(e.at))}${e.by?` by ${esc(e.by)}`:""}</dd>`:""}${SVC[c]&&isL()?`<dt>SV checked</dt><dd>${esc(fmt(SVC[c].at))}${SVC[c].by?` by ${esc(SVC[c].by)}`:""}</dd>`:""}</dl>${ADMIN?teeChk(c):""}
  <p class="h3">How to get there</p><ol class="dirs">${directions(c).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
 `;
  document.querySelectorAll(".res,.prow").forEach(r=>r.classList.toggle("on",r.dataset.b===c));draw()}
@@ -570,7 +570,7 @@ rList.addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if
 
 // ---------- progress ----------
 // ---------- coordinator dashboard ----------
-let ADMIN=false,PHOTOS=[],THUMB={},galN=12;const openD=new Set();
+let ADMIN=false,PHOTOS=[],THUMB={},galN=12,TEE={};const openD=new Set();
 const mytDay=t=>{const d=new Date(t+8*3600e3);return d.getUTCMonth()===11?d.getUTCDate():0};
 function lectStats(){return LECTS.map(L=>{const sv=S.filter(s=>s.sv===L),ev=S.filter(s=>s.ev===L),svd=sv.filter(s=>SVC[s.b]).length,evd=ev.filter(s=>EV[s.b]).length,ph=PHOTOS.filter(p=>p.by===L);
  const ts=[...Object.values(EV),...Object.values(SVC)].filter(x=>x&&x.by===L).map(x=>x.at).concat(ph.map(p=>p.at)),last=ts.length?Math.max(...ts):0;
@@ -580,7 +580,7 @@ function nudge(x){const code=(CODES||[]).find(c=>c[0]===x.L);const lines=x.wait.
  const msg=`Salam ${x.L}\n\nJust a reminder for iREX. Still waiting:\n${lines}\n\nTick once done.`+(code?`\n\nYour link: ${BASE}?k=${code[1]}\nPlease open it in Safari or Chrome, not inside WhatsApp.`:"");return "https://wa.me/?text="+encodeURIComponent(msg)}
 function renderDash(){const box=document.getElementById("dash");box.hidden=!ADMIN;if(!ADMIN)return;
  const ne=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length,T=S.length;
- document.getElementById("dKpi").innerHTML=[["Evaluated",ne,T],["SV checked",ns,T],["Photos",PHOTOS.length,0],["Souvenirs",VISN.total||0,0],["Visitors",VISN.v||0,0]].map(([l,v,t])=>`<div class="kpi"><b>${v}${t?`<small> of ${t}</small>`:""}</b><span>${l}</span>${t?`<i style="width:${T?v/t*100:0}%"></i>`:""}</div>`).join("");
+ document.getElementById("dKpi").innerHTML=[["Evaluated",ne,T],["SV checked",ns,T],["T-shirts",S.filter(s=>TEE[s.b]).length,T],["Photos",PHOTOS.length,0],["Souvenirs",VISN.total||0,0],["Visitors",VISN.v||0,0]].map(([l,v,t])=>`<div class="kpi"><b>${v}${t?`<small> of ${t}</small>`:""}</b><span>${l}</span>${t?`<i style="width:${T?v/t*100:0}%"></i>`:""}</div>`).join("");
  const all=[...Object.values(EV),...Object.values(SVC)].filter(Boolean);
  document.getElementById("dDays").textContent="Ticks by day: "+[16,17,18].map(d=>`${d} Dec ${all.filter(x=>mytDay(x.at)===d).length}`).join(" · ");
  document.getElementById("dLect").innerHTML=lectStats().map(x=>{const k=x.wait.length,o=openD.has(x.L);return `<li><details data-l="${esc(x.L)}"${o?" open":""}><summary><span class="dn"><b>${esc(x.L)}</b><small>SV ${x.svd}/${x.sv} · Evaluated ${x.evd}/${x.ev} · 📷 ${x.ph}${x.last?` · last ${esc(fmt(x.last))}`:" · not started"}</small></span><span class="dst${k?"":" ok"}">${k?`${k} to go`:"All done"}</span></summary>${k?`<ul class="dw">${x.wait.map(([s,r])=>`<li><span class="tag" style="background:${pc(s.p)[0]};color:${pc(s.p)[1]}">${esc(bl(s.b))}</span>${esc(s.n)} <small>${r}</small></li>`).join("")}</ul><a class="btn wa" href="${nudge(x)}" target="_blank" rel="noopener">Send WhatsApp reminder</a>`:`<p class="hint">Everything is ticked.</p>`}</details></li>`}).join("")||`<li class="hint">No lecturers yet.</li>`;
@@ -698,7 +698,7 @@ function drawSeal(x,cx,cy,R,ang,o){const RED="#c8102e";x.save();x.translate(cx,c
 
 function wrapLines(x,t,maxW,maxL){const words=String(t||"").split(/\s+/),lines=[];let cur="";for(const w of words){const tr=cur?cur+" "+w:w;if(x.measureText(tr).width>maxW&&cur){lines.push(cur);cur=w}else cur=tr}if(cur)lines.push(cur);
  if(lines.length>maxL){lines.length=maxL;let l=lines[maxL-1];while(x.measureText(l+"…").width>maxW&&l.length)l=l.slice(0,-1);lines[maxL-1]=l.replace(/\s+\S*$/,"")+"…"}return lines}
-async function drawStudentSouvenir(stu,imgs,bg,no){
+async function drawStudentSouvenir(stu,imgs,bg,no,tee){
  try{await Promise.all(['500 40px "Lexend"','700 40px "Lexend"','400 24px "Lexend"','500 20px "DM Mono"'].map(f=>document.fonts.load(f)))}catch(e){}
  const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const INK="#1a1a1a",NAVY="#22356b",GREEN="#003f20",MINT="#98f59b",MUTE="#5d6470",lab=b=>String(b||"").replace(/^PNJ-MSG-/,"PNJ-M");
@@ -714,7 +714,8 @@ async function drawStudentSouvenir(stu,imgs,bg,no){
   x.save();rr(x,cx+10,cy+10,cw-20,ch-20,8);x.clip();
   if(im){const sc=Math.max((cw-20)/im.width,(ch-20)/im.height),iw=im.width*sc,ih=im.height*sc;x.drawImage(im,cx+10+(cw-20-iw)/2,cy+10+(ch-20-ih)/2,iw,ih)}
   else{x.fillStyle="#eef1f4";x.fillRect(cx+10,cy+10,cw-20,ch-20);x.fillStyle="#b8c0ca";x.font='500 22px "DM Mono"';x.textAlign="center";x.fillText(String(i+1).padStart(2,"0"),cx+cw/2,cy+ch/2+8);x.textAlign="left"}
-  x.restore()}
+  x.restore();
+  if(tee&&i===0){const t="T-SHIRT COLLECTED";x.font='500 17px "DM Mono"';const pw=x.measureText(t).width+28,ph=34,px=cx+22,py=cy+ch-22-ph;rr(x,px,py,pw,ph,17);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.textAlign="left";x.fillText(t,px+14,py+23)}}
  const FY=SY+AH+66;
  x.fillStyle=NAVY;x.font='700 40px "Lexend"';x.fillText(`Booth ${lab(stu.b)}`,64,FY);
  x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText(`${imgs.length} moment${imgs.length===1?"":"s"} at iREX 2026`,64,FY+44);
@@ -776,15 +777,15 @@ function stuSouvBtn(c){if(isVis())return "";return stuOpen()?`<button type="butt
 const fileImg=f=>new Promise(ok=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const S=1000,sc=Math.min(1,S/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u});
 let stuBlob=null,stuB=null;
 function stuOverlay(){let o=document.getElementById("stuOv");if(o)return o;o=document.createElement("div");o.id="stuOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Your iREX souvenir");
- o.innerHTML=`<div class="souvbox"><div class="confetti" aria-hidden="true"></div><p class="souvk">MSG Exhibitor</p><h2 id="stuTitle">Your iREX souvenir</h2><p class="souvp">Pick up to 9 photos from your phone. They stay on your phone and are not uploaded.</p>
+ o.innerHTML=`<div class="souvbox"><div class="confetti" aria-hidden="true"></div><p class="souvk">MSG Exhibitor</p><h2 id="stuTitle">Your iREX souvenir</h2><p class="souvp" id="stuP">Pick up to 9 photos from your phone. They stay on your phone and are not uploaded.</p>
  <label class="btn souvmain stupick"><input type="file" id="stuFiles" accept="image/*" multiple hidden>Choose photos</label>
  <div class="souvimg" id="stuImg"><span>Your souvenir will appear here.</span></div>
  <div class="souvbtns"><button type="button" class="btn souvmain" id="stuShare" disabled>Save or share</button><button type="button" class="btn" id="stuClose">Close</button></div><p class="souvmsg" id="stuMsg"></p></div>`;
  document.body.appendChild(o);
  o.querySelector("#stuClose").addEventListener("click",()=>{o.hidden=true;document.body.style.overflow=""});
- o.querySelector("#stuFiles").addEventListener("change",async e=>{const fs=[...e.target.files].slice(0,9),m=o.querySelector("#stuMsg"),box=o.querySelector("#stuImg");if(!fs.length)return;
-  m.textContent=e.target.files.length>9?"Only the first 9 photos are used.":"";box.innerHTML="<span>Developing your souvenir…</span>";stuBlob=null;o.querySelector("#stuShare").disabled=true;
-  try{const imgs=(await Promise.all(fs.map(fileImg))).filter(Boolean),bg=await loadImg(window.SOUV_BG||"souvenir-bg.jpg"),c=await drawStudentSouvenir(byB[stuB],imgs,bg,await serialFor({type:"s",b:stuB}));
+ o.querySelector("#stuFiles").addEventListener("change",async e=>{const tee0=teeLocal(stuB),mx=tee0?8:9,fs=[...e.target.files].slice(0,mx),m=o.querySelector("#stuMsg"),box=o.querySelector("#stuImg");if(!fs.length)return;
+  m.textContent=e.target.files.length>mx?`Only the first ${mx} photos are used.`:"";box.innerHTML="<span>Developing your souvenir…</span>";stuBlob=null;o.querySelector("#stuShare").disabled=true;
+  try{let imgs=(await Promise.all(fs.map(fileImg))).filter(Boolean);const teeIm=tee0?await loadImg(tee0):null;if(teeIm)imgs=[teeIm,...imgs];const bg=await loadImg(window.SOUV_BG||"souvenir-bg.jpg"),c=await drawStudentSouvenir(byB[stuB],imgs,bg,await serialFor({type:"s",b:stuB}),!!teeIm);
    await new Promise(ok=>c.toBlob(b=>{stuBlob=b;ok()},"image/png"));const im=new Image();im.alt="Your iREX 2026 souvenir";im.src=URL.createObjectURL(stuBlob);box.innerHTML="";box.appendChild(im);o.querySelector("#stuShare").disabled=false;
    const cf=o.querySelector(".confetti");cf.innerHTML="";for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.animationDelay=(Math.random()*.9)+"s";s.style.background=i%3?"var(--sign)":"#c8102e";cf.appendChild(s)}}
   catch(x){box.innerHTML="<span>Sorry, the souvenir could not be made. Please try fewer photos.</span>"}
@@ -847,8 +848,35 @@ function visOverlay(){let o=document.getElementById("visOv");if(o)return o;o=doc
 function openVisSouvenir(){const o=visOverlay(),open=stuOpen();o.querySelector("#visLock").hidden=open;o.querySelector("#visForm").hidden=!open;o.querySelector("#visImg").hidden=!open;o.querySelector("#visShare").hidden=!open;
  o.querySelector("#visImg").innerHTML="<span>Your souvenir will appear here.</span>";o.querySelector("#visMsg").textContent="";o.querySelector("#visShare").disabled=true;visBlob=null;o.querySelector(".confetti").innerHTML="";o.hidden=false;document.body.style.overflow="hidden";if(open)setTimeout(()=>{const n=o.querySelector("#visName");if(!n.value)n.focus()},50)}
 document.getElementById("visBtn").addEventListener("click",openVisSouvenir);
-function openStuSouvenir(b){if(!byB[b]||!stuOpen())return;stuB=b;const o=stuOverlay();o.querySelector("#stuTitle").textContent="Your iREX souvenir, "+byB[b].n.split(" ")[0];o.querySelector("#stuImg").innerHTML="<span>Your souvenir will appear here.</span>";o.querySelector("#stuMsg").textContent="";o.querySelector("#stuShare").disabled=true;stuBlob=null;o.querySelector(".confetti").innerHTML="";o.hidden=false;document.body.style.overflow="hidden"}
+function openStuSouvenir(b){if(!byB[b]||!stuOpen())return;stuB=b;const o=stuOverlay();o.querySelector("#stuTitle").textContent="Your iREX souvenir, "+byB[b].n.split(" ")[0];o.querySelector("#stuImg").innerHTML="<span>Your souvenir will appear here.</span>";o.querySelector("#stuMsg").textContent="";o.querySelector("#stuP").textContent=teeLocal(b)?"Your T-shirt photo goes in frame 1. Pick up to 8 more photos from your phone. They stay on your phone and are not uploaded.":"Pick up to 9 photos from your phone. They stay on your phone and are not uploaded.";o.querySelector("#stuShare").disabled=true;stuBlob=null;o.querySelector(".confetti").innerHTML="";o.hidden=false;document.body.style.overflow="hidden"}
 document.getElementById("detail").addEventListener("click",e=>{const b=e.target.closest("[data-stu]");if(b)openStuSouvenir(b.dataset.stu)});
+// ---------- T-shirt collection ----------
+const teeOpen=()=>Date.now()<Date.UTC(2026,11,18,15,59,59); /* until the end of 18 Dec 2026, Malaysia time */
+const teeMem={};
+function teeLocal(b){if(teeMem[b])return teeMem[b];try{return localStorage.getItem("irextee:"+b)||""}catch(x){return ""}}
+function teeBtn(c){if(isVis()||!teeOpen())return "";return `<button type="button" class="souvbtn teebtn" data-tee="${esc(c)}"><span aria-hidden="true">&#128085;</span> ${teeLocal(c)?"T-shirt photo sent. Replace it":"Upload my T-shirt photo"}</button>`}
+function teeChk(c){const t=TEE[c];return `<label class="teechk"><input type="checkbox" data-teechk="${esc(c)}"${t?" checked":""}><span><b>T-shirt collected</b>${t?`<small>${t.by==="Coordinator"?"Ticked by you":"Photo sent"} &middot; ${esc(fmt(t.at))}${t.url?` &middot; <a href="${esc(t.url)}" target="_blank" rel="noopener">View photo</a>`:""}</small>`:""}</span></label>`}
+let teeB=null,teeData="";
+function teeOverlay(){let o=document.getElementById("teeOv");if(o)return o;o=document.createElement("div");o.id="teeOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","T-shirt photo");
+ o.innerHTML=`<div class="souvbox"><p class="souvk">MSG Exhibitor</p><h2 id="teeTitle">T-shirt photo</h2><p class="souvp">Take a photo of yourself collecting your T-shirt, or choose one from your phone. It is sent to the coordinator as a record and appears in frame 1 of your souvenir. Your other souvenir photos stay on your phone.</p>
+ <label class="btn souvmain stupick"><input type="file" id="teeFile" accept="image/*" hidden>Take or choose photo</label>
+ <div class="souvimg" id="teeImg"><span>Your photo will appear here.</span></div>
+ <div class="souvbtns"><button type="button" class="btn souvmain" id="teeSend" disabled>Send photo</button><button type="button" class="btn" id="teeClose">Close</button></div><p class="souvmsg" id="teeMsg"></p></div>`;
+ document.body.appendChild(o);
+ o.querySelector("#teeClose").addEventListener("click",()=>{o.hidden=true;document.body.style.overflow=""});
+ o.querySelector("#teeFile").addEventListener("change",async e=>{const f=e.target.files[0],m=o.querySelector("#teeMsg"),box=o.querySelector("#teeImg");if(!f)return;m.textContent="";teeData="";o.querySelector("#teeSend").disabled=true;
+  const c=await fileImg(f);if(!c){box.innerHTML="<span>That file could not be read. Please choose a photo.</span>";e.target.value="";return}
+  teeData=c.toDataURL("image/jpeg",.82);const im=new Image();im.alt="Your T-shirt photo";im.src=teeData;box.innerHTML="";box.appendChild(im);o.querySelector("#teeSend").disabled=false;e.target.value=""});
+ o.querySelector("#teeSend").addEventListener("click",async()=>{const m=o.querySelector("#teeMsg"),btn=o.querySelector("#teeSend");if(!teeData||!teeB)return;btn.disabled=true;m.textContent="Sending…";
+  try{await post({action:"tshirt",b:teeB,data:teeData.split(",")[1]});teeMem[teeB]=teeData;try{localStorage.setItem("irextee:"+teeB,teeData)}catch(x){}
+   m.textContent="Sent. Thank you! Your photo will appear in frame 1 of your souvenir.";if(sel===teeB)showDetail(teeB)}
+  catch(x){m.textContent="Could not send. Please check your connection and try again.";btn.disabled=false}});
+ return o}
+function openTee(b){if(!byB[b]||!teeOpen())return;teeB=b;teeData="";const o=teeOverlay();o.querySelector("#teeTitle").textContent="T-shirt photo, "+byB[b].n.split(" ")[0];o.querySelector("#teeImg").innerHTML="<span>Your photo will appear here.</span>";o.querySelector("#teeMsg").textContent="";o.querySelector("#teeSend").disabled=true;o.hidden=false;document.body.style.overflow="hidden"}
+document.getElementById("detail").addEventListener("click",e=>{const b=e.target.closest("[data-tee]");if(b)openTee(b.dataset.tee)});
+document.getElementById("detail").addEventListener("change",async e=>{const k=e.target.closest&&e.target.closest("[data-teechk]");if(!k)return;const b=k.dataset.teechk,on=k.checked;k.disabled=true;
+ try{const r=await post({action:"tshirttick",b,on});TEE=r.tshirts||TEE;refresh()}
+ catch(x){k.checked=!on;k.disabled=false;const l=k.closest("label");if(l&&!(l.nextElementSibling&&l.nextElementSibling.classList.contains("teeerr")))l.insertAdjacentHTML("afterend",'<p class="hint teeerr">Could not save. Please try again.</p>')}});
 document.getElementById("souvBtn").addEventListener("click",()=>openSouvenir(false));
 document.getElementById("dMore").addEventListener("click",()=>{galN+=12;renderDash()});
 function renderProgress(){renderDash();const nd=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length;
@@ -942,14 +970,14 @@ document.getElementById("pList").addEventListener("click",e=>{if(e.target.closes
 async function load(k){try{const r=await fetch(API+"?api=1&k="+encodeURIComponent(k||"")+"&t="+Date.now());const d=await r.json();if(d&&d.ok){try{localStorage.setItem("irexcache:"+(k||""),JSON.stringify({t:Date.now(),d}))}catch(x){}return d}return null}catch(x){return null}}
 function cached(k){try{const c=JSON.parse(localStorage.getItem("irexcache:"+(k||""))||"null");if(c&&Date.now()-c.t<4*864e5&&c.d)return c.d}catch(x){}return null}
 async function post(o){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...o,k:KEY})});const d=await r.json();if(!d||!d.ok)throw new Error((d&&d.error)||"Could not save");return d}
-function apply(d){if(!d)return;LECTS=d.lecturers||[];ADMIN=!!(d.me&&d.me===ME&&d.admin);PHOTOS=(ADMIN&&d.photos)||[];VISN=(ADMIN&&d.souvenirs)||{};
+function apply(d){if(!d)return;LECTS=d.lecturers||[];ADMIN=!!(d.me&&d.me===ME&&d.admin);PHOTOS=(ADMIN&&d.photos)||[];VISN=(ADMIN&&d.souvenirs)||{};TEE=(ADMIN&&d.tshirts)||{};
  if(d.me&&d.me===ME){EV=(d.ticks&&d.ticks.ev)||{};SVC=(d.ticks&&d.ticks.sv)||{};const m=d.mine||{};Object.keys(m).forEach(k=>{MYPH[k]=m[k]});CODES=d.codes||null;
   const sb=document.getElementById("syncBox");sb.hidden=!d.admin;if(d.admin){document.getElementById("aSheet").href=d.sheetUrl;document.getElementById("aFolder").href=d.folderUrl;document.getElementById("aFolder").textContent=`Open evaluation photos (${d.photoCount||0})`;document.getElementById("syncStatus").textContent=d.problems&&d.problems.length?"Check the sheet: "+d.problems.join("; "):""}}
  setStudents(d.students||[]);
  const t=new Date(d.at||Date.now());document.getElementById("updatedAt").textContent="Map updated "+t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kuala_Lumpur"})+", "+t.toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kuala_Lumpur"});
  setSync("");applyRole();if(dashOpen)renderProgress()}
 function login(k,d){KEY=k;ME=d.me;try{localStorage.setItem("irexkey",k)}catch(x){}apply(d);document.getElementById("meLine").innerHTML=`Signed in as <b>${esc(ME)}</b>. <button type="button" class="linkbtn" id="signOut">Not you? Sign out</button>`;document.getElementById("signOut").onclick=()=>{logout();evSel.value="";applyRole();search();openWho(false)};buildPeople();fillWho();choose(ME)}
-function logout(){ADMIN=false;PHOTOS=[];KEY="";ME="";EV={};SVC={};MYPH={};CODES=null;document.getElementById("syncBox").hidden=true;try{localStorage.removeItem("irexkey");localStorage.removeItem("irexev")}catch(x){}}
+function logout(){ADMIN=false;TEE={};PHOTOS=[];KEY="";ME="";EV={};SVC={};MYPH={};CODES=null;document.getElementById("syncBox").hidden=true;try{localStorage.removeItem("irexkey");localStorage.removeItem("irexev")}catch(x){}}
 async function poll(){const d=await load(KEY);if(!d){setSync("Offline: showing the last update. Retrying…");return}if(KEY&&!d.me){logout();evSel.value="";applyRole()}apply(d)}
 let visitor=false;try{visitor=localStorage.getItem("irexvisitor")==="1"}catch(x){}
 search();renderBar();lod();fillWho();applyRole();setSync("Loading the latest placements…");
