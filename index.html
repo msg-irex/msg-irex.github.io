@@ -866,7 +866,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&dashOpen)closeDash()});
 document.getElementById("eyeBtn").addEventListener("click",()=>{if(ADMIN){openDash();return}const t=document.getElementById("eyeTip");t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,2200)});
 document.getElementById("pList").addEventListener("click",e=>{if(e.target.closest(".prow"))closeDash()});
 // ---------- live data (Google Apps Script) ----------
-async function load(k){try{const r=await fetch(API+"?api=1&k="+encodeURIComponent(k||"")+"&t="+Date.now());const d=await r.json();return d&&d.ok?d:null}catch(x){return null}}
+async function load(k){try{const r=await fetch(API+"?api=1&k="+encodeURIComponent(k||"")+"&t="+Date.now());const d=await r.json();if(d&&d.ok){try{localStorage.setItem("irexcache:"+(k||""),JSON.stringify({t:Date.now(),d}))}catch(x){}return d}return null}catch(x){return null}}
+function cached(k){try{const c=JSON.parse(localStorage.getItem("irexcache:"+(k||""))||"null");if(c&&Date.now()-c.t<4*864e5&&c.d)return c.d}catch(x){}return null}
 async function post(o){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...o,k:KEY})});const d=await r.json();if(!d||!d.ok)throw new Error((d&&d.error)||"Could not save");return d}
 function apply(d){if(!d)return;LECTS=d.lecturers||[];ADMIN=!!(d.me&&d.me===ME&&d.admin);PHOTOS=(ADMIN&&d.photos)||[];
  if(d.me&&d.me===ME){EV=(d.ticks&&d.ticks.ev)||{};SVC=(d.ticks&&d.ticks.sv)||{};const m=d.mine||{};Object.keys(m).forEach(k=>{MYPH[k]=m[k]});CODES=d.codes||null;
@@ -881,8 +882,9 @@ let visitor=false;try{visitor=localStorage.getItem("irexvisitor")==="1"}catch(x)
 search();renderBar();lod();fillWho();applyRole();setSync("Loading the latest placements…");
 (async()=>{const hasLink=pendingHash.startsWith("k=");
  if(hasLink){fromHash()}
- else if(KEY){const d=await load(KEY);if(d&&d.me)login(KEY,d);else{logout();apply(d);if(!visitor)openWho(false)}}
- else{apply(await load(""));if(!visitor)openWho(pendingHash.startsWith("l-"));}
+ else if(KEY){const c=cached(KEY);let early=false;if(c&&c.me){login(KEY,c);early=true}
+  const d=await load(KEY);if(d&&d.me){if(early&&ME===d.me)apply(d);else login(KEY,d)}else if(d){logout();apply(d);if(!visitor)openWho(false)}else if(!early){apply(cached(""));if(!visitor)openWho(false)}}
+ else{const c=cached("");if(c)apply(c);const d=await load("");if(d)apply(d);if(!visitor)openWho(pendingHash.startsWith("l-"));}
  if(!hasLink&&!KEY&&pendingHash.startsWith("l-")){const n=evs.find(x=>"l-"+slug(x)===pendingHash);if(n)whoSel.value=n;pendingHash=""}
  setInterval(poll,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()})})();
 }
