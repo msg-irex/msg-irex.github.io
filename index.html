@@ -77,7 +77,7 @@ button,input,select{font:inherit;color:inherit}
 @media(min-width:900px){.dock{display:none}}
 .souvbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:6px 0 10px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--sign);font:inherit;font-weight:500;font-size:15px;cursor:pointer}
 .souvbtn[hidden]{display:none}
-.stubtn{margin:12px 0 4px}.stubtn:disabled{background:var(--card);color:var(--mute);border-color:var(--line);cursor:default}
+.stubtn{margin:12px 0 4px}.visbtn{margin:0 0 12px}#visForm{display:grid;gap:10px;margin-bottom:12px;text-align:left}#visForm input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}.visnote{font-size:13px;margin:0}.stubtn:disabled{background:var(--card);color:var(--mute);border-color:var(--line);cursor:default}
 .stupick{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 12px;cursor:pointer}
 .souvov{position:fixed;inset:0;z-index:80;background:rgba(20,20,20,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;place-items:center;padding:16px;overflow:auto}
 .souvov[hidden]{display:none}
@@ -184,7 +184,8 @@ button,input,select{font:inherit;color:inherit}
     <h2 id="whoH">I am...</h2>
     <div id="whoA" class="whoA">
       <button type="button" class="rolebtn" id="whoLect"><b>Lecturer</b><span>Supervisor or evaluator. See your students and their booths.</span></button>
-      <button type="button" class="rolebtn" id="whoSkip"><b>Student / Visitor</b><span>Browse all students by programme.</span></button>
+      <button type="button" class="rolebtn" id="whoSkip"><b>Student</b><span>Find your booth and make your iREX souvenir.</span></button>
+      <button type="button" class="rolebtn" id="whoVis"><b>Visitor</b><span>Browse the booths and make your own iREX souvenir.</span></button>
     </div>
     <div id="whoB" hidden>
       <p class="hint">Choose your name and enter the 6-digit code from your message, or simply tap your personal link.</p>
@@ -205,6 +206,7 @@ button,input,select{font:inherit;color:inherit}
       <button type="button" role="tab" id="tabL" aria-selected="false" aria-controls="paneL">Launch Ceremony</button>
     </div>
     <div class="pane" id="paneS" role="tabpanel" aria-labelledby="tabS">
+      <button type="button" class="souvbtn" id="visBtn" hidden></button>
       <label class="field"><span id="qLab">Student, supervisor, evaluator or booth</span>
         <input type="search" id="q" placeholder="e.g. Najwa, Aaris, MSG-04" autocomplete="off"></label>
       <p class="hint" id="sCount"></p>
@@ -456,7 +458,8 @@ function directions(c){const o=pos[c];
 // ---------- detail ----------
 const fmt=t=>{try{return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true})}catch(x){return ""}};
 const isL=()=>!!document.getElementById("ev").value;
-function applyRole(){const l=isL();document.getElementById("qLab").textContent=l?"Student, supervisor, evaluator or booth":"Student, supervisor or booth";document.getElementById("tabR").hidden=!l;document.getElementById("tabP").hidden=true;if(!ADMIN&&dashOpen)closeDash();if(!l&&tab==="R")setTab("S")}
+let VISN={};
+function applyRole(){const l=isL();updVis();document.getElementById("qLab").textContent=l?"Student, supervisor, evaluator or booth":"Student, supervisor or booth";document.getElementById("tabR").hidden=!l;document.getElementById("tabP").hidden=true;if(!ADMIN&&dashOpen)closeDash();if(!l&&tab==="R")setTab("S")}
 function pillsHTML(c){if(!isL())return "";let h="";if(EV[c])h+=`<span class="st ev">Evaluated</span>`;if(SVC[c])h+=`<span class="st ev">SV checked</span>`;return h}
 function showDetail(c){sel=c;const s=byB[c],d=document.getElementById("detail");
  if(!s){const pn=c.startsWith("PNJ-MSG-");d.innerHTML=`<div class="row"><span class="chip"${pn?' style="background:var(--pnjk)"':""}>${esc(bl(c))}</span><span class="chip p">Level ${pos[c].f}</span></div><h2>${pn?"PNJ-M booth":"MSG booth"}</h2><p class="empty">No student is placed at this booth yet.</p><p class="h3">How to get there</p><ol class="dirs">${directions(c).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
@@ -546,7 +549,8 @@ const whoA=document.getElementById("whoA"),whoB=document.getElementById("whoB");
 function openWho(lect){fillWho();if(evSel.value)whoSel.value=evSel.value;whoA.hidden=!!lect;whoB.hidden=!lect;who.hidden=false;(lect?whoSel:document.getElementById("whoLect")).focus()}
 document.getElementById("whoLect").addEventListener("click",()=>{whoA.hidden=true;whoB.hidden=false;whoSel.focus()});
 document.getElementById("whoBack").addEventListener("click",()=>{whoB.hidden=true;whoA.hidden=false});
-document.getElementById("whoSkip").addEventListener("click",()=>{who.hidden=true;logout();evSel.value="";try{localStorage.removeItem("irexev")}catch(x){}applyRole();q.value="";search();try{localStorage.setItem("irexvisitor","1")}catch(x){}});
+document.getElementById("whoSkip").addEventListener("click",()=>{who.hidden=true;logout();evSel.value="";try{localStorage.removeItem("irexev")}catch(x){}applyRole();q.value="";search();try{localStorage.setItem("irexvisitor","1");localStorage.removeItem("irexrole")}catch(x){}updVis()});
+document.getElementById("whoVis").addEventListener("click",()=>{who.hidden=true;logout();evSel.value="";try{localStorage.removeItem("irexev");localStorage.setItem("irexvisitor","1");localStorage.setItem("irexrole","v")}catch(x){}applyRole();q.value="";search();openVisSouvenir()});
 const _qk=new URLSearchParams(location.search).get("k");let pendingHash=window.__K?"k="+window.__K:(_qk?"k="+_qk:location.hash.slice(1));
 function fromHash(){const hs=pendingHash;if(hs.startsWith("k=")){pendingHash="";const pin=hs.slice(2).replace(/\D/g,"");try{history.replaceState(null,"",location.pathname)}catch(x){}load(pin).then(d=>{if(d&&d.me)login(pin,d);else{openWho(true);document.getElementById("whoErr").textContent="This link is not recognised. Choose your name and enter your code."}});return true}if(!hs.startsWith("l-"))return false;const n=evs.find(x=>"l-"+slug(x)===hs);if(!n)return false;pendingHash="";choose(n);return true}
 addEventListener("hashchange",()=>{pendingHash=location.hash.slice(1);fromHash()});
@@ -568,7 +572,7 @@ function nudge(x){const code=(CODES||[]).find(c=>c[0]===x.L);const lines=x.wait.
  const msg=`Salam ${x.L}\n\nJust a reminder for iREX. Still waiting:\n${lines}\n\nTick once done.`+(code?`\n\nYour link: ${BASE}?k=${code[1]}\nPlease open it in Safari or Chrome, not inside WhatsApp.`:"");return "https://wa.me/?text="+encodeURIComponent(msg)}
 function renderDash(){const box=document.getElementById("dash");box.hidden=!ADMIN;if(!ADMIN)return;
  const ne=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length,T=S.length;
- document.getElementById("dKpi").innerHTML=[["Evaluated",ne,T],["SV checked",ns,T],["Photos",PHOTOS.length,0]].map(([l,v,t])=>`<div class="kpi"><b>${v}${t?`<small> of ${t}</small>`:""}</b><span>${l}</span>${t?`<i style="width:${T?v/t*100:0}%"></i>`:""}</div>`).join("");
+ document.getElementById("dKpi").innerHTML=[["Evaluated",ne,T],["SV checked",ns,T],["Photos",PHOTOS.length,0],["Souvenirs",VISN.total||0,0],["Visitors",VISN.v||0,0]].map(([l,v,t])=>`<div class="kpi"><b>${v}${t?`<small> of ${t}</small>`:""}</b><span>${l}</span>${t?`<i style="width:${T?v/t*100:0}%"></i>`:""}</div>`).join("");
  const all=[...Object.values(EV),...Object.values(SVC)].filter(Boolean);
  document.getElementById("dDays").textContent="Ticks by day: "+[16,17,18].map(d=>`${d} Dec ${all.filter(x=>mytDay(x.at)===d).length}`).join(" · ");
  document.getElementById("dLect").innerHTML=lectStats().map(x=>{const k=x.wait.length,o=openD.has(x.L);return `<li><details data-l="${esc(x.L)}"${o?" open":""}><summary><span class="dn"><b>${esc(x.L)}</b><small>SV ${x.svd}/${x.sv} · Evaluated ${x.evd}/${x.ev} · 📷 ${x.ph}${x.last?` · last ${esc(fmt(x.last))}`:" · not started"}</small></span><span class="dst${k?"":" ok"}">${k?`${k} to go`:"All done"}</span></summary>${k?`<ul class="dw">${x.wait.map(([s,r])=>`<li><span class="tag" style="background:${pc(s.p)[0]};color:${pc(s.p)[1]}">${esc(bl(s.b))}</span>${esc(s.n)} <small>${r}</small></li>`).join("")}</ul><a class="btn wa" href="${nudge(x)}" target="_blank" rel="noopener">Send WhatsApp reminder</a>`:`<p class="hint">Everything is ticked.</p>`}</details></li>`}).join("")||`<li class="hint">No lecturers yet.</li>`;
@@ -640,6 +644,9 @@ function drawStamp(x,cx,cy,R,ang){const RED="#c8102e";x.save();x.translate(cx,cy
  // worn ink texture
  x.globalCompositeOperation="destination-out";x.globalAlpha=1;for(let i=0;i<140;i++){const rr2=Math.random()*R,th=Math.random()*7;x.beginPath();x.arc(Math.cos(th)*rr2,Math.sin(th)*rr2,Math.random()*1.6+.3,0,7);x.fill()}
  x.restore()}
+const fmtNo=n=>n?"No. "+String(n).padStart(4,"0"):"";
+async function serialFor(o){const sig=JSON.stringify(o).toLowerCase();try{const c=+localStorage.getItem("irexno:"+sig);if(c)return c}catch(x){}
+ try{const d=await Promise.race([post({action:"souvenir",...o}),new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),6000))]);if(d&&d.no){try{localStorage.setItem("irexno:"+sig,String(d.no))}catch(x){}return d.no}}catch(x){}return 0}
 function drawSeal(x,cx,cy,R,ang,o){const RED="#c8102e";x.save();x.translate(cx,cy);x.rotate(ang);x.strokeStyle=RED;x.fillStyle=RED;x.lineJoin="round";
  // scalloped outer edge
  x.lineWidth=5;x.beginPath();const B=44;for(let i=0;i<=360;i++){const t=i/360*Math.PI*2,r=R-4+4*Math.cos(t*B);i?x.lineTo(r*Math.cos(t),r*Math.sin(t)):x.moveTo(r*Math.cos(t),r*Math.sin(t))}x.closePath();x.stroke();
@@ -676,11 +683,14 @@ function drawSeal(x,cx,cy,R,ang,o){const RED="#c8102e";x.save();x.translate(cx,c
  for(let i=0;i<9;i++){const t=Math.random()*7,w2=.05+Math.random()*.12;x.globalAlpha=.7+Math.random()*.3;x.beginPath();x.arc(0,0,R+2,t,t+w2);x.arc(0,0,R-12,t+w2,t,true);x.closePath();x.fill()}
  // uneven pressure: two faded areas
  x.globalAlpha=1;[[R*.55,-R*.45,.42],[-R*.6,R*.5,.3]].forEach(([gx2,gy2,al])=>{const g=x.createRadialGradient(gx2,gy2,0,gx2,gy2,R*.95);g.addColorStop(0,`rgba(0,0,0,${al})`);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(-R-10,-R-10,2*R+20,2*R+20)});
+ // serial number, printed after the grunge so it stays readable
+ if(o.no){x.globalCompositeOperation="source-over";x.globalAlpha=.92;x.fillStyle=RED;x.textAlign="center";x.font='700 18px "DM Mono"';x.fillText(o.no,0,69);
+  x.globalCompositeOperation="destination-out";for(let i=0;i<70;i++){x.globalAlpha=.3+Math.random()*.5;const s2=Math.random()*1.4+.4;x.fillRect(-48+Math.random()*96,52+Math.random()*22,s2,s2)}}
  x.restore()}
 
 function wrapLines(x,t,maxW,maxL){const words=String(t||"").split(/\s+/),lines=[];let cur="";for(const w of words){const tr=cur?cur+" "+w:w;if(x.measureText(tr).width>maxW&&cur){lines.push(cur);cur=w}else cur=tr}if(cur)lines.push(cur);
  if(lines.length>maxL){lines.length=maxL;let l=lines[maxL-1];while(x.measureText(l+"…").width>maxW&&l.length)l=l.slice(0,-1);lines[maxL-1]=l.replace(/\s+\S*$/,"")+"…"}return lines}
-async function drawStudentSouvenir(stu,imgs,bg){
+async function drawStudentSouvenir(stu,imgs,bg,no){
  try{await Promise.all(['500 40px "Lexend"','700 40px "Lexend"','400 24px "Lexend"','500 20px "DM Mono"'].map(f=>document.fonts.load(f)))}catch(e){}
  const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const INK="#1a1a1a",NAVY="#22356b",GREEN="#003f20",MINT="#98f59b",MUTE="#5d6470",lab=b=>String(b||"").replace(/^PNJ-MSG-/,"PNJ-M");
@@ -702,11 +712,11 @@ async function drawStudentSouvenir(stu,imgs,bg){
  x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText(`${imgs.length} moment${imgs.length===1?"":"s"} at iREX 2026`,64,FY+44);
  rr(x,64,FY+78,210,54,27);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font='500 22px "DM Mono"';x.fillText("EXHIBITOR",96,FY+113);
  x.fillStyle=GREEN;x.font='500 26px "Lexend"';x.fillText("Thank you for exhibiting",64,FY+200);x.fillText("at iREX 2026, Chancellor Hall.",64,FY+236);
- {const L=document.createElement("canvas");L.width=W;L.height=H;drawSeal(L.getContext("2d"),1022,SY+AH-Math.round(ch/4)+172,172,-0.18,{top:"MSG EXCLUSIVE · iREX 2026",bottom:"MEDIA SCIENCE & GRAPHIC",banner:"MSG EXHIBITOR",sub:"CHANCELLOR HALL",sub2:"16 - 18 DEC"});x.drawImage(L,0,0)}
+ {const L=document.createElement("canvas");L.width=W;L.height=H;drawSeal(L.getContext("2d"),1022,SY+AH-Math.round(ch/4)+172,172,-0.18,{top:"MSG EXCLUSIVE · iREX 2026",bottom:"MEDIA SCIENCE & GRAPHIC",banner:"MSG EXHIBITOR",sub:"CHANCELLOR HALL",sub2:"16 - 18 DEC",no:fmtNo(no)});x.drawImage(L,0,0)}
  return c}
 
 const SOUV_FRAMES=9; /* 3 x 3 grid; grows if a lecturer uploads more */
-async function drawSouvenir(){
+async function drawSouvenir(no){
  try{await Promise.all(['500 40px "Lexend"','700 40px "Lexend"','400 24px "Lexend"','500 20px "DM Mono"','400 20px "DM Mono"'].map(f=>document.fonts.load(f)))}catch(x){}
  const [shots,bg]=await Promise.all([souvShots(),loadImg(window.SOUV_BG||"souvenir-bg.jpg")]),st=souvStats();
  const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
@@ -732,7 +742,7 @@ async function drawSouvenir(){
  x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText(`${shots.length} shot${shots.length===1?"":"s"} at the booths`,64,FY+44);
  rr(x,64,FY+78,268,54,27);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font='500 22px "DM Mono"';x.fillText("ALL CHECKS DONE",92,FY+113);
  x.fillStyle=GREEN;x.font='500 26px "Lexend"';x.fillText("Thank you for evaluating",64,FY+200);x.fillText("at iREX 2026, Chancellor Hall.",64,FY+236);
- {const L=document.createElement("canvas");L.width=W;L.height=H;drawSeal(L.getContext("2d"),1022,SY+AH-Math.round(((AH-(rows-1)*gy)/rows)/4)+172,172,-0.18,{top:"iREX 2026 · MSU",bottom:"MEDIA SCIENCE & GRAPHIC",banner:"MSG EXCLUSIVE",sub:"CHANCELLOR HALL",sub2:"16 - 18 DEC"});x.drawImage(L,0,0)}
+ {const L=document.createElement("canvas");L.width=W;L.height=H;drawSeal(L.getContext("2d"),1022,SY+AH-Math.round(((AH-(rows-1)*gy)/rows)/4)+172,172,-0.18,{top:"iREX 2026 · MSU",bottom:"MEDIA SCIENCE & GRAPHIC",banner:"MSG EXCLUSIVE",sub:"CHANCELLOR HALL",sub2:"16 - 18 DEC",no:fmtNo(no)});x.drawImage(L,0,0)}
  return c}
 let souvBlob=null;
 function souvOverlay(){let o=document.getElementById("souvOv");if(o)return o;o=document.createElement("div");o.id="souvOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Your iREX souvenir");
@@ -747,14 +757,14 @@ function souvOverlay(){let o=document.getElementById("souvOv");if(o)return o;o=d
 async function openSouvenir(celebrate){const o=souvOverlay(),box=o.querySelector("#souvImg"),cf=o.querySelector(".confetti");o.querySelector("#souvMsg").textContent="";
  o.hidden=false;document.body.style.overflow="hidden";box.innerHTML="<span>Developing your contact sheet…</span>";souvBlob=null;
  cf.innerHTML="";if(celebrate){for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.animationDelay=(Math.random()*.9)+"s";s.style.background=i%3?"var(--sign)":"var(--ink)";cf.appendChild(s)}}
- try{const c=await drawSouvenir();await new Promise(ok=>c.toBlob(b=>{souvBlob=b;ok()},"image/png"));const im=new Image();im.alt="Your iREX 2026 contact sheet";im.src=URL.createObjectURL(souvBlob);box.innerHTML="";box.appendChild(im)}
+ try{const c=await drawSouvenir(await serialFor({type:"l"}));await new Promise(ok=>c.toBlob(b=>{souvBlob=b;ok()},"image/png"));const im=new Image();im.alt="Your iREX 2026 contact sheet";im.src=URL.createObjectURL(souvBlob);box.innerHTML="";box.appendChild(im)}
  catch(x){box.innerHTML="<span>Sorry, the souvenir could not be made. Please try again.</span>"}}
 
 
 /* ---------- Student souvenir (photos from their own phone, nothing uploaded) ---------- */
 const STU_UNLOCK=new Date("2026-12-16T00:00:00+08:00").getTime(),stuTest=/[?&]souvtest=1/.test(location.search);
 const stuOpen=()=>stuTest||Date.now()>=STU_UNLOCK;
-function stuSouvBtn(c){return stuOpen()?`<button type="button" class="souvbtn stubtn" data-stu="${esc(c)}"><span aria-hidden="true">&#127902;</span> Make my iREX souvenir</button>`:`<button type="button" class="souvbtn stubtn" disabled><span aria-hidden="true">&#128274;</span> iREX souvenir unlocks on 16 Dec</button>`}
+function stuSouvBtn(c){if(isVis())return "";return stuOpen()?`<button type="button" class="souvbtn stubtn" data-stu="${esc(c)}"><span aria-hidden="true">&#127902;</span> Make my iREX souvenir</button>`:`<button type="button" class="souvbtn stubtn" disabled><span aria-hidden="true">&#128274;</span> iREX souvenir unlocks on 16 Dec</button>`}
 const fileImg=f=>new Promise(ok=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const S=1000,sc=Math.min(1,S/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u});
 let stuBlob=null,stuB=null;
 function stuOverlay(){let o=document.getElementById("stuOv");if(o)return o;o=document.createElement("div");o.id="stuOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Your iREX souvenir");
@@ -766,7 +776,7 @@ function stuOverlay(){let o=document.getElementById("stuOv");if(o)return o;o=doc
  o.querySelector("#stuClose").addEventListener("click",()=>{o.hidden=true;document.body.style.overflow=""});
  o.querySelector("#stuFiles").addEventListener("change",async e=>{const fs=[...e.target.files].slice(0,9),m=o.querySelector("#stuMsg"),box=o.querySelector("#stuImg");if(!fs.length)return;
   m.textContent=e.target.files.length>9?"Only the first 9 photos are used.":"";box.innerHTML="<span>Developing your souvenir…</span>";stuBlob=null;o.querySelector("#stuShare").disabled=true;
-  try{const imgs=(await Promise.all(fs.map(fileImg))).filter(Boolean),bg=await loadImg(window.SOUV_BG||"souvenir-bg.jpg"),c=await drawStudentSouvenir(byB[stuB],imgs,bg);
+  try{const imgs=(await Promise.all(fs.map(fileImg))).filter(Boolean),bg=await loadImg(window.SOUV_BG||"souvenir-bg.jpg"),c=await drawStudentSouvenir(byB[stuB],imgs,bg,await serialFor({type:"s",b:stuB}));
    await new Promise(ok=>c.toBlob(b=>{stuBlob=b;ok()},"image/png"));const im=new Image();im.alt="Your iREX 2026 souvenir";im.src=URL.createObjectURL(stuBlob);box.innerHTML="";box.appendChild(im);o.querySelector("#stuShare").disabled=false;
    const cf=o.querySelector(".confetti");cf.innerHTML="";for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.animationDelay=(Math.random()*.9)+"s";s.style.background=i%3?"var(--sign)":"#c8102e";cf.appendChild(s)}}
   catch(x){box.innerHTML="<span>Sorry, the souvenir could not be made. Please try fewer photos.</span>"}
@@ -775,6 +785,61 @@ function stuOverlay(){let o=document.getElementById("stuOv");if(o)return o;o=doc
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"My iREX 2026 souvenir"});return}}catch(x){if(x&&x.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(stuBlob);a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent="Saved. On iPhone, press and hold the image, then tap Save to Photos."});
  return o}
+async function drawVisitorSouvenir(v,imgs,bg,no){
+ try{await Promise.all(['500 40px "Lexend"','700 40px "Lexend"','400 24px "Lexend"','500 20px "DM Mono"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const INK="#1a1a1a",NAVY="#22356b",GREEN="#003f20",MINT="#98f59b",MUTE="#5d6470";v={n:String(v.n||"").trim(),f:String(v.f||"").trim()};
+ if(bg)x.drawImage(bg,0,0,W,H);x.textBaseline="alphabetic";x.textAlign="left";
+ x.fillStyle=GREEN;x.font='500 22px "DM Mono"';x.fillText("iREX 2026 · CHANCELLOR HALL, MSU",64,232);
+ let fs=58;x.font=`700 ${fs}px "Lexend"`;while(x.measureText(v.n).width>1110&&fs>34){fs-=2;x.font=`700 ${fs}px "Lexend"`}x.fillStyle=NAVY;x.fillText(v.n,62,300);
+ x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText((v.f?v.f+" · ":"")+"My iREX-22 Experience!",64,344);
+ const cols=3,rows=3,SX=64,SY=392,SW=W-128,AH=800,gx=22,gy=22,cw=(SW-(cols-1)*gx)/cols,ch=(AH-(rows-1)*gy)/rows;
+ for(let i=0;i<9;i++){const r=Math.floor(i/cols),col=i%cols,cx=SX+col*(cw+gx),cy=SY+r*(ch+gy),im=imgs[i];
+  x.save();x.shadowColor="rgba(20,30,50,.18)";x.shadowBlur=18;x.shadowOffsetY=6;rr(x,cx,cy,cw,ch,14);x.fillStyle="#fff";x.fill();x.restore();
+  x.save();rr(x,cx+10,cy+10,cw-20,ch-20,8);x.clip();
+  if(im){const sc=Math.max((cw-20)/im.width,(ch-20)/im.height),iw=im.width*sc,ih=im.height*sc;x.drawImage(im,cx+10+(cw-20-iw)/2,cy+10+(ch-20-ih)/2,iw,ih)}
+  else{x.fillStyle="#eef1f4";x.fillRect(cx+10,cy+10,cw-20,ch-20);x.fillStyle="#b8c0ca";x.font='500 22px "DM Mono"';x.textAlign="center";x.fillText(String(i+1).padStart(2,"0"),cx+cw/2,cy+ch/2+8);x.textAlign="left"}
+  x.restore()}
+ const FY=SY+AH+66;
+ x.fillStyle=NAVY;x.font='700 40px "Lexend"';x.fillText("iREX 2026",64,FY);
+ x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText(`${imgs.length} moment${imgs.length===1?"":"s"} at iREX 2026`,64,FY+44);
+ rr(x,64,FY+78,180,54,27);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font='500 22px "DM Mono"';x.fillText("VISITOR",100,FY+113);
+ x.fillStyle=GREEN;x.font='500 26px "Lexend"';x.fillText("Thank you for visiting",64,FY+200);x.fillText("iREX 2026, Chancellor Hall.",64,FY+236);
+ {const L=document.createElement("canvas");L.width=W;L.height=H;drawSeal(L.getContext("2d"),1022,SY+AH-Math.round(ch/4)+172,172,-0.18,{top:"iREX 2026 · MSU",bottom:"SHAH ALAM · SELANGOR",banner:"VISITOR",sub:"CHANCELLOR HALL",sub2:"16 - 18 DEC",no:fmtNo(no)});x.drawImage(L,0,0)}
+ return c}
+function isVis(){try{return localStorage.getItem("irexrole")==="v"}catch(x){return false}}
+function updVis(){const b=document.getElementById("visBtn");if(!b)return;let op;try{op=stuOpen()}catch(x){return}const on=isVis()&&!isL();b.hidden=!on;if(!on)return;b.disabled=!op;b.className="souvbtn stubtn visbtn";b.innerHTML=op?'<span aria-hidden="true">&#127902;</span> Make my iREX souvenir':'<span aria-hidden="true">&#128274;</span> iREX souvenir unlocks on 16 Dec'}
+let visBlob=null,visSent="";
+function visOverlay(){let o=document.getElementById("visOv");if(o)return o;o=document.createElement("div");o.id="visOv";o.className="souvov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Your iREX souvenir");
+ o.innerHTML=`<div class="souvbox"><div class="confetti" aria-hidden="true"></div><p class="souvk">iREX 2026 Visitor</p><h2>Your iREX souvenir</h2>
+ <div id="visLock"><p class="souvp">The visitor souvenir unlocks on 16 Dec. Come back then to make yours.</p></div>
+ <div id="visForm"><label class="field">Your name<input id="visName" maxlength="60" autocomplete="name" placeholder="As you want it on the souvenir"></label>
+ <label class="field">From (optional)<input id="visFrom" maxlength="60" autocomplete="organization" placeholder="e.g. school, company or university"></label>
+ <p class="souvp visnote">Your name and organisation are kept as a record of iREX visitors. Your photos stay on your phone and are not uploaded.</p>
+ <label class="btn souvmain stupick"><input type="file" id="visFiles" accept="image/*" multiple hidden>Choose up to 9 photos</label></div>
+ <div class="souvimg" id="visImg"><span>Your souvenir will appear here.</span></div>
+ <div class="souvbtns"><button type="button" class="btn souvmain" id="visShare" disabled>Save or share</button><button type="button" class="btn" id="visClose">Close</button></div><p class="souvmsg" id="visMsg" role="alert"></p></div>`;
+ document.body.appendChild(o);
+ const nm=o.querySelector("#visName"),fr=o.querySelector("#visFrom"),m=o.querySelector("#visMsg"),pick=o.querySelector(".stupick");
+ try{nm.value=localStorage.getItem("irexvname")||"";fr.value=localStorage.getItem("irexvfrom")||"";visSent=localStorage.getItem("irexvsent")||""}catch(x){}
+ o.querySelector("#visClose").addEventListener("click",()=>{o.hidden=true;document.body.style.overflow=""});
+ pick.addEventListener("click",e=>{if(nm.value.trim().length<2){e.preventDefault();m.textContent="Please enter your name first.";nm.focus()}else m.textContent=""});
+ o.querySelector("#visFiles").addEventListener("change",async e=>{const fs=[...e.target.files].slice(0,9),box=o.querySelector("#visImg");if(!fs.length)return;
+  const v={n:nm.value.trim().replace(/\s+/g," "),f:fr.value.trim().replace(/\s+/g," ")};if(v.n.length<2){m.textContent="Please enter your name first.";e.target.value="";return}
+  try{localStorage.setItem("irexvname",v.n);localStorage.setItem("irexvfrom",v.f)}catch(x){}
+  m.textContent=e.target.files.length>9?"Only the first 9 photos are used.":"";box.innerHTML="<span>Developing your souvenir…</span>";visBlob=null;o.querySelector("#visShare").disabled=true;
+  try{const imgs=(await Promise.all(fs.map(fileImg))).filter(Boolean),bg=await loadImg(window.SOUV_BG||"souvenir-bg.jpg"),c=await drawVisitorSouvenir(v,imgs,bg,await serialFor({type:"v",name:v.n,from:v.f}));
+   await new Promise(ok=>c.toBlob(b=>{visBlob=b;ok()},"image/png"));const im=new Image();im.alt="Your iREX 2026 souvenir";im.src=URL.createObjectURL(visBlob);box.innerHTML="";box.appendChild(im);o.querySelector("#visShare").disabled=false;
+   const cf=o.querySelector(".confetti");cf.innerHTML="";for(let i=0;i<36;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.animationDelay=(Math.random()*.9)+"s";s.style.background=i%3?"var(--sign)":"#c8102e";cf.appendChild(s)}}
+  catch(x){box.innerHTML="<span>Sorry, the souvenir could not be made. Please try fewer photos.</span>"}
+  e.target.value=""});
+ o.querySelector("#visShare").addEventListener("click",async()=>{if(!visBlob)return;const fn="iREX2026-"+String(nm.value||"souvenir").trim().replace(/[^A-Za-z0-9]+/g,"-")+".png",f=new File([visBlob],fn,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"My iREX 2026 souvenir"});return}}catch(x){if(x&&x.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(visBlob);a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent="Saved. On iPhone, press and hold the image, then tap Save to Photos."});
+ return o}
+function openVisSouvenir(){const o=visOverlay(),open=stuOpen();o.querySelector("#visLock").hidden=open;o.querySelector("#visForm").hidden=!open;o.querySelector("#visImg").hidden=!open;o.querySelector("#visShare").hidden=!open;
+ o.querySelector("#visImg").innerHTML="<span>Your souvenir will appear here.</span>";o.querySelector("#visMsg").textContent="";o.querySelector("#visShare").disabled=true;visBlob=null;o.querySelector(".confetti").innerHTML="";o.hidden=false;document.body.style.overflow="hidden";if(open)setTimeout(()=>{const n=o.querySelector("#visName");if(!n.value)n.focus()},50)}
+document.getElementById("visBtn").addEventListener("click",openVisSouvenir);
 function openStuSouvenir(b){if(!byB[b]||!stuOpen())return;stuB=b;const o=stuOverlay();o.querySelector("#stuTitle").textContent="Your iREX souvenir, "+byB[b].n.split(" ")[0];o.querySelector("#stuImg").innerHTML="<span>Your souvenir will appear here.</span>";o.querySelector("#stuMsg").textContent="";o.querySelector("#stuShare").disabled=true;stuBlob=null;o.querySelector(".confetti").innerHTML="";o.hidden=false;document.body.style.overflow="hidden"}
 document.getElementById("detail").addEventListener("click",e=>{const b=e.target.closest("[data-stu]");if(b)openStuSouvenir(b.dataset.stu)});
 document.getElementById("souvBtn").addEventListener("click",()=>openSouvenir(false));
@@ -869,7 +934,7 @@ document.getElementById("pList").addEventListener("click",e=>{if(e.target.closes
 async function load(k){try{const r=await fetch(API+"?api=1&k="+encodeURIComponent(k||"")+"&t="+Date.now());const d=await r.json();if(d&&d.ok){try{localStorage.setItem("irexcache:"+(k||""),JSON.stringify({t:Date.now(),d}))}catch(x){}return d}return null}catch(x){return null}}
 function cached(k){try{const c=JSON.parse(localStorage.getItem("irexcache:"+(k||""))||"null");if(c&&Date.now()-c.t<4*864e5&&c.d)return c.d}catch(x){}return null}
 async function post(o){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...o,k:KEY})});const d=await r.json();if(!d||!d.ok)throw new Error((d&&d.error)||"Could not save");return d}
-function apply(d){if(!d)return;LECTS=d.lecturers||[];ADMIN=!!(d.me&&d.me===ME&&d.admin);PHOTOS=(ADMIN&&d.photos)||[];
+function apply(d){if(!d)return;LECTS=d.lecturers||[];ADMIN=!!(d.me&&d.me===ME&&d.admin);PHOTOS=(ADMIN&&d.photos)||[];VISN=(ADMIN&&d.souvenirs)||{};
  if(d.me&&d.me===ME){EV=(d.ticks&&d.ticks.ev)||{};SVC=(d.ticks&&d.ticks.sv)||{};const m=d.mine||{};Object.keys(m).forEach(k=>{MYPH[k]=m[k]});CODES=d.codes||null;
   const sb=document.getElementById("syncBox");sb.hidden=!d.admin;if(d.admin){document.getElementById("aSheet").href=d.sheetUrl;document.getElementById("aFolder").href=d.folderUrl;document.getElementById("aFolder").textContent=`Open evaluation photos (${d.photoCount||0})`;document.getElementById("syncStatus").textContent=d.problems&&d.problems.length?"Check the sheet: "+d.problems.join("; "):""}}
  setStudents(d.students||[]);
