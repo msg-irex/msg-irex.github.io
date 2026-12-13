@@ -801,10 +801,9 @@ async function drawVisitorSouvenir(v,imgs,bg,no){
   else{x.fillStyle="#eef1f4";x.fillRect(cx+10,cy+10,cw-20,ch-20);x.fillStyle="#b8c0ca";x.font='500 22px "DM Mono"';x.textAlign="center";x.fillText(String(i+1).padStart(2,"0"),cx+cw/2,cy+ch/2+8);x.textAlign="left"}
   x.restore()}
  const FY=SY+AH+66;
- x.fillStyle=NAVY;x.font='700 40px "Lexend"';x.fillText("iREX 2026",64,FY);
- x.fillStyle=MUTE;x.font='400 26px "Lexend"';x.fillText(`${imgs.length} moment${imgs.length===1?"":"s"} at iREX 2026`,64,FY+44);
- rr(x,64,FY+78,180,54,27);x.fillStyle=MINT;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font='500 22px "DM Mono"';x.fillText("VISITOR",100,FY+113);
- x.fillStyle=GREEN;x.font='500 26px "Lexend"';x.fillText("Thank you for visiting",64,FY+200);x.fillText("iREX 2026, Chancellor Hall.",64,FY+236);
+ x.fillStyle=NAVY;x.font='700 54px "Lexend"';x.fillText("Thank you",64,FY+20);x.fillText("for visiting!",64,FY+84);
+ x.fillStyle=GREEN;x.font='500 30px "Lexend"';x.fillText("iREX 2026, Chancellor Hall, MSU",64,FY+138);
+ x.fillStyle=MUTE;x.font='400 24px "Lexend"';x.fillText("We hope you enjoyed the exhibition.",64,FY+180);
  {const L=document.createElement("canvas");L.width=W;L.height=H;drawSeal(L.getContext("2d"),1022,SY+AH-Math.round(ch/4)+172,172,-0.18,{top:"iREX 2026 · MSU",bottom:"SHAH ALAM · SELANGOR",banner:"VISITOR",sub:"CHANCELLOR HALL",sub2:"16 - 18 DEC",no:fmtNo(no)});x.drawImage(L,0,0)}
  return c}
 function isVis(){try{return localStorage.getItem("irexrole")==="v"}catch(x){return false}}
