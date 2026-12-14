@@ -1034,7 +1034,9 @@ function apply(d){if(!d)return;const keep=d.__t0!==undefined&&(PEND>0||d.__t0<LA
  setSync("");applyRole();if(dashOpen)renderProgress()}
 function login(k,d){KEY=k;ME=d.me;try{localStorage.setItem("irexkey",k)}catch(x){}apply(d);document.getElementById("meLine").innerHTML=`Signed in as <b>${esc(ME)}</b>. <button type="button" class="linkbtn" id="signOut">Not you? Sign out</button>`;document.getElementById("signOut").onclick=()=>{logout();evSel.value="";applyRole();search();openWho(false)};buildPeople();fillWho();choose(ME)}
 function logout(){ADMIN=false;TEE={};PHOTOS=[];KEY="";ME="";EV={};SVC={};MYPH={};CODES=null;document.getElementById("syncBox").hidden=true;try{localStorage.removeItem("irexkey");localStorage.removeItem("irexev")}catch(x){}}
-async function poll(){const d=await load(KEY,true);if(!d){setSync("Offline: showing the last update. Retrying…");return}if(KEY&&!d.me){logout();evSel.value="";applyRole()}apply(d)}
+const BUILD="b38";let _bchk=0;
+async function checkBuild(){if(Date.now()-_bchk<45000)return;_bchk=Date.now();try{const t=await fetch("/?b="+Date.now(),{cache:"no-store"}).then(r=>r.text());const m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!==BUILD&&!PEND&&document.body.style.overflow!=="hidden"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))location.reload()}catch(x){}}
+async function poll(){checkBuild();const d=await load(KEY,true);if(!d){setSync("Offline: showing the last update. Retrying…");return}if(KEY&&!d.me){logout();evSel.value="";applyRole()}apply(d)}
 let visitor=false;try{visitor=localStorage.getItem("irexvisitor")==="1"}catch(x){}
 search();renderBar();lod();fillWho();applyRole();setSync("Loading the latest placements…");
 (async()=>{const hasLink=pendingHash.startsWith("k=");
