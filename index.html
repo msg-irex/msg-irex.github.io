@@ -565,8 +565,10 @@ function fromHash(){const hs=pendingHash;if(hs.startsWith("k=")){pendingHash="";
 addEventListener("hashchange",()=>{pendingHash=location.hash.slice(1);fromHash()});
 rList.addEventListener("change",async e=>{const c=e.target.closest("input[data-b]");if(!c)return;const b=c.dataset.b,r=c.dataset.r,M=r==="sv"?SVC:EV,on=c.checked,prev=M[b],wasAll=allDoneNow();
  if(on)M[b]={by:ME,at:Date.now()};else delete M[b];refresh();
- try{const res=await post({action:"tick",b,r,on});if(res.ticks){EV=res.ticks.ev||{};SVC=res.ticks.sv||{};refresh()}if(on&&!wasAll&&allDoneNow())setTimeout(()=>openSouvenir(true),500)}
- catch(x){if(prev)M[b]=prev;else delete M[b];refresh();setSync("Could not save the tick: "+((x&&x.message)||"please try again")+".")}});
+ const seq=++TSEQ;PEND++;LASTMUT=Date.now();
+ try{const res=await post({action:"tick",b,r,on});if(res.ticks&&seq===TSEQ){EV=res.ticks.ev||{};SVC=res.ticks.sv||{};refresh()}if(on&&!wasAll&&allDoneNow())setTimeout(()=>openSouvenir(true),500)}
+ catch(x){if(prev)M[b]=prev;else delete M[b];refresh();setSync("Could not save the tick: "+((x&&x.message)||"please try again")+".")}
+ finally{PEND--;LASTMUT=Date.now()}});
 rList.addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(b){showDetail(b.dataset.b);focus([b.dataset.b])}});
 
 // ---------- progress ----------
@@ -880,8 +882,10 @@ function teeReady(){const o=document.getElementById("teeOv");if(o)o.querySelecto
 function openTee(b){if(!byB[b]||!teeOpen())return;teeB=b;teeData="";const o=teeOverlay();let zs="";try{zs=localStorage.getItem("irexteesize:"+b)||""}catch(x){}o.querySelector("#teeSize").value=zs;o.querySelector("#teeTitle").textContent="T-shirt photo, "+byB[b].n.split(" ")[0];o.querySelector("#teeImg").innerHTML="<span>Your photo will appear here.</span>";o.querySelector("#teeMsg").textContent="";o.querySelector("#teeSend").disabled=true;o.hidden=false;document.body.style.overflow="hidden"}
 document.getElementById("detail").addEventListener("click",e=>{const b=e.target.closest("[data-tee]");if(b)openTee(b.dataset.tee)});
 document.getElementById("detail").addEventListener("change",async e=>{const k=e.target.closest&&e.target.closest("[data-teechk]");if(!k)return;const b=k.dataset.teechk,on=k.checked;k.disabled=true;
- try{const r=await post({action:"tshirttick",b,on});TEE=r.tshirts||TEE;refresh()}
- catch(x){k.checked=!on;k.disabled=false;const l=k.closest("label");if(l&&!(l.nextElementSibling&&l.nextElementSibling.classList.contains("teeerr")))l.insertAdjacentHTML("afterend",'<p class="hint teeerr">Could not save. Please try again.</p>')}});
+ const seq=++TSEQ;PEND++;LASTMUT=Date.now();
+ try{const r=await post({action:"tshirttick",b,on});if(seq===TSEQ)TEE=r.tshirts||TEE;refresh()}
+ catch(x){k.checked=!on;k.disabled=false;const l=k.closest("label");if(l&&!(l.nextElementSibling&&l.nextElementSibling.classList.contains("teeerr")))l.insertAdjacentHTML("afterend",'<p class="hint teeerr">Could not save. Please try again.</p>')}
+ finally{PEND--;LASTMUT=Date.now()}});
 document.getElementById("souvBtn").addEventListener("click",()=>openSouvenir(false));
 document.getElementById("dMore").addEventListener("click",()=>{galN+=12;renderDash()});
 function renderProgress(){renderDash();const nd=S.filter(s=>EV[s.b]).length,ns=S.filter(s=>SVC[s.b]).length;
@@ -1017,12 +1021,13 @@ document.getElementById("eyeBtn").addEventListener("click",()=>{if(ADMIN){openDa
 document.getElementById("pList").addEventListener("click",e=>{if(e.target.closest(".prow"))closeDash()});
 // ---------- live data (Google Apps Script) ----------
 let ldN=0;function ldBusy(n){ldN=Math.max(0,ldN+n);const m=document.getElementById("mapbox");if(m)m.classList.toggle("loading",ldN>0)}
-async function load(k,quiet){if(!quiet)ldBusy(1);try{const r=await fetch(API+"?api=1&k="+encodeURIComponent(k||"")+"&t="+Date.now());const d=await r.json();if(d&&d.ok){try{localStorage.setItem("irexcache:"+(k||""),JSON.stringify({t:Date.now(),d}))}catch(x){}return d}return null}catch(x){return null}finally{if(!quiet)ldBusy(-1)}}
+let PEND=0,LASTMUT=0,TSEQ=0;
+async function load(k,quiet){const t0=Date.now();if(!quiet)ldBusy(1);try{const r=await fetch(API+"?api=1&k="+encodeURIComponent(k||"")+"&t="+Date.now());const d=await r.json();if(d&&d.ok){try{localStorage.setItem("irexcache:"+(k||""),JSON.stringify({t:Date.now(),d}))}catch(x){}d.__t0=t0;return d}return null}catch(x){return null}finally{if(!quiet)ldBusy(-1)}}
 function cached(k){try{const c=JSON.parse(localStorage.getItem("irexcache:"+(k||""))||"null");if(c&&Date.now()-c.t<4*864e5&&c.d)return c.d}catch(x){}return null}
 document.addEventListener("click",async e=>{const t=e.target.closest(".evwa");if(!t)return;const m=document.getElementById("evwaMsg");t.disabled=true;if(m)m.textContent="Opening WhatsApp…";try{const d=await post({action:"wa",b:t.dataset.wa});if(m)m.textContent="";location.href=d.url}catch(x){if(m)m.textContent=x.message||"Could not open WhatsApp."}t.disabled=false});
 async function post(o){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...o,k:KEY})});const d=await r.json();if(!d||!d.ok)throw new Error((d&&d.error)||"Could not save");return d}
-function apply(d){if(!d)return;LECTS=d.lecturers||[];ADMIN=!!(d.me&&d.me===ME&&d.admin);PHOTOS=(ADMIN&&d.photos)||[];VISN=(ADMIN&&d.souvenirs)||{};TEE=(ADMIN&&d.tshirts)||{};
- if(d.me&&d.me===ME){EV=(d.ticks&&d.ticks.ev)||{};SVC=(d.ticks&&d.ticks.sv)||{};const m=d.mine||{};Object.keys(m).forEach(k=>{MYPH[k]=m[k]});CODES=d.codes||null;
+function apply(d){if(!d)return;const keep=d.__t0!==undefined&&(PEND>0||d.__t0<LASTMUT);LECTS=d.lecturers||[];ADMIN=!!(d.me&&d.me===ME&&d.admin);PHOTOS=(ADMIN&&d.photos)||[];VISN=(ADMIN&&d.souvenirs)||{};if(!keep)TEE=(ADMIN&&d.tshirts)||{};
+ if(d.me&&d.me===ME){if(!keep){EV=(d.ticks&&d.ticks.ev)||{};SVC=(d.ticks&&d.ticks.sv)||{}}const m=d.mine||{};Object.keys(m).forEach(k=>{MYPH[k]=m[k]});CODES=d.codes||null;
   const sb=document.getElementById("syncBox");sb.hidden=!d.admin;if(d.admin){document.getElementById("aSheet").href=d.sheetUrl;document.getElementById("aFolder").href=d.folderUrl;document.getElementById("aFolder").textContent=`Open evaluation photos (${d.photoCount||0})`;document.getElementById("syncStatus").textContent=d.problems&&d.problems.length?"Check the sheet: "+d.problems.join("; "):""}}
  setStudents(d.students||[]);
  const t=new Date(d.at||Date.now());document.getElementById("updatedAt").textContent="Map updated "+t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kuala_Lumpur"})+", "+t.toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kuala_Lumpur"});
