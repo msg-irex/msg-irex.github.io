@@ -876,7 +876,7 @@ function teeOverlay(){let o=document.getElementById("teeOv");if(o)return o;o=doc
   const sz=o.querySelector("#teeSize").value.trim();if(!sz){m.textContent="Please enter your T-shirt size.";btn.disabled=false;return}
   try{await post({action:"tshirt",b:teeB,size:sz,data:teeData.split(",")[1]});teeMem[teeB]=teeData;try{localStorage.setItem("irextee:"+teeB,teeData);localStorage.setItem("irexteesize:"+teeB,sz)}catch(x){}
    m.textContent="Sent. Thank you! Your photo will appear in frame 1 of your souvenir.";if(sel===teeB)showDetail(teeB)}
-  catch(x){m.textContent="Could not send. Please check your connection and try again.";btn.disabled=false}});
+  catch(x){m.textContent=(x&&x.message&&!/fetch|network|load failed|could not save/i.test(x.message))?x.message:"Could not send. Please check your connection and try again.";btn.disabled=false}});
  return o}
 function teeReady(){const o=document.getElementById("teeOv");if(o)o.querySelector("#teeSend").disabled=!(teeData&&o.querySelector("#teeSize").value.trim())}
 function openTee(b){if(!byB[b]||!teeOpen())return;teeB=b;teeData="";const o=teeOverlay();let zs="";try{zs=localStorage.getItem("irexteesize:"+b)||""}catch(x){}o.querySelector("#teeSize").value=zs;o.querySelector("#teeTitle").textContent="T-shirt photo, "+byB[b].n.split(" ")[0];o.querySelector("#teeImg").innerHTML="<span>Your photo will appear here.</span>";o.querySelector("#teeMsg").textContent="";o.querySelector("#teeSend").disabled=true;o.hidden=false;document.body.style.overflow="hidden"}
@@ -1034,7 +1034,7 @@ function apply(d){if(!d)return;const keep=d.__t0!==undefined&&(PEND>0||d.__t0<LA
  setSync("");applyRole();if(dashOpen)renderProgress()}
 function login(k,d){KEY=k;ME=d.me;try{localStorage.setItem("irexkey",k)}catch(x){}apply(d);document.getElementById("meLine").innerHTML=`Signed in as <b>${esc(ME)}</b>. <button type="button" class="linkbtn" id="signOut">Not you? Sign out</button>`;document.getElementById("signOut").onclick=()=>{logout();evSel.value="";applyRole();search();openWho(false)};buildPeople();fillWho();choose(ME)}
 function logout(){ADMIN=false;TEE={};PHOTOS=[];KEY="";ME="";EV={};SVC={};MYPH={};CODES=null;document.getElementById("syncBox").hidden=true;try{localStorage.removeItem("irexkey");localStorage.removeItem("irexev")}catch(x){}}
-const BUILD="b38";let _bchk=0;
+const BUILD="b39";let _bchk=0;
 async function checkBuild(){if(Date.now()-_bchk<45000)return;_bchk=Date.now();try{const t=await fetch("/?b="+Date.now(),{cache:"no-store"}).then(r=>r.text());const m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!==BUILD&&!PEND&&document.body.style.overflow!=="hidden"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))location.reload()}catch(x){}}
 async function poll(){checkBuild();const d=await load(KEY,true);if(!d){setSync("Offline: showing the last update. Retrying…");return}if(KEY&&!d.me){logout();evSel.value="";applyRole()}apply(d)}
 let visitor=false;try{visitor=localStorage.getItem("irexvisitor")==="1"}catch(x){}
