@@ -515,7 +515,7 @@ function plan(e){const left=S.filter(s=>s.ev===e||s.sv===e).map(s=>s.b),out=[];l
 // ---------- evaluation photos ----------
 let MYPH={},EVID=null,phBusy={};
 function photoHTML(b,r){if(!KEY||!ME)return "";const k=b+"_"+r,m=MYPH[k],bz=phBusy[k];
- return `<div class="ph">${bz?`<span class="busy">${esc(bz)}</span>`:m?`<span class="ok">✓ Photo added ${esc(fmt(m))}</span>`:""}<label class="pbtn"><input type="file" accept="image/*" capture="environment" data-pb="${b}" data-pr="${r}">${m?"Replace photo":"📷 Add photo with student"}</label><label class="pbtn"><input type="file" accept="image/*" data-pb="${b}" data-pr="${r}">🖼 From gallery</label></div>`}
+ return `<div class="ph">${bz?`<span class="busy">${esc(bz)}</span>`:m?`<span class="ok">✓ Photo added ${esc(fmt(m))}</span>`:""}<label class="pbtn"><input type="file" accept="image/*" capture="environment" data-pb="${b}" data-pr="${r}">${m?"Replace photo":"📷 Add photo with student"}</label><label class="pbtn"><input type="file" accept="image/*" data-pb="${b}" data-pr="${r}">🖼 Add from gallery</label></div>`}
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(bl=>bl?ok(bl):no(new Error("Could not read the photo")),"image/jpeg",.8)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Could not read the photo"))};im.src=u})}
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
 async function uploadPhoto(b,r,file){const k=b+"_"+r;phBusy[k]="Uploading…";renderRoute(true);
@@ -1035,7 +1035,7 @@ function apply(d){if(!d)return;const keep=d.__t0!==undefined&&(PEND>0||d.__t0<LA
  setSync("");applyRole();if(dashOpen)renderProgress()}
 function login(k,d){KEY=k;ME=d.me;try{localStorage.setItem("irexkey",k)}catch(x){}apply(d);document.getElementById("meLine").innerHTML=`Signed in as <b>${esc(ME)}</b>. <button type="button" class="linkbtn" id="signOut">Not you? Sign out</button>`;document.getElementById("signOut").onclick=()=>{logout();evSel.value="";applyRole();search();openWho(false)};buildPeople();fillWho();choose(ME)}
 function logout(){ADMIN=false;TEE={};PHOTOS=[];KEY="";ME="";EV={};SVC={};MYPH={};CODES=null;document.getElementById("syncBox").hidden=true;try{localStorage.removeItem("irexkey");localStorage.removeItem("irexev")}catch(x){}}
-const BUILD="b40";let _bchk=0;
+const BUILD="b41";let _bchk=0;
 async function checkBuild(){if(Date.now()-_bchk<45000)return;_bchk=Date.now();try{const t=await fetch("/?b="+Date.now(),{cache:"no-store"}).then(r=>r.text());const m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!==BUILD&&!PEND&&document.body.style.overflow!=="hidden"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))location.reload()}catch(x){}}
 let PICK=0;
 document.addEventListener("click",e=>{const t=e.target;if(t&&t.matches&&t.matches("input[type=file]"))PICK=Date.now()},true);
